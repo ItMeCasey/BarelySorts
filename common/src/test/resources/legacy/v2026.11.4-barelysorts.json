@@ -1,0 +1,26 @@
+{
+  "player": {
+    "method": "ROWS",
+    "key": "NAME",
+    "lockedSlots": [
+      9
+    ],
+    "replaceAtOne": false
+  },
+  "minecraft:shulker_box#63": {
+    "method": "COLUMNS",
+    "key": "NAME",
+    "lockedSlots": [],
+    "replaceAtOne": false
+  },
+  "minecraft:generic_9x3#63": {
+    "method": "ROWS",
+    "key": "QUANTITY",
+    "lockedSlots": [
+      4,
+      5,
+      6
+    ],
+    "replaceAtOne": false
+  }
+}

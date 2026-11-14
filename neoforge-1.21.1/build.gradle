@@ -23,6 +23,8 @@ sourceSets {
     }
     test {
         java.srcDir "../common/src/test/java"
+        resources.srcDir "../common/src/test/resources"
+        java.srcDir "src/test/java"
     }
 }
 
@@ -76,6 +78,8 @@ repositories {
 
 dependencies {
     testImplementation "org.mozilla:rhino:1.7.15"
+    testImplementation files(sourceSets.main.compileClasspath)  // the NeoForge spec test needs ModConfigSpec and night-config
+    testImplementation "com.google.code.gson:gson:2.10.1"
     testImplementation platform("org.junit:junit-bom:5.11.4")
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"

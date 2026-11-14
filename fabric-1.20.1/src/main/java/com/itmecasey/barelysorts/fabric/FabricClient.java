@@ -19,6 +19,7 @@ import net.minecraft.network.FriendlyByteBuf;
 public final class FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        com.itmecasey.barelysorts.config.ClientConfigGlue.installFile(com.itmecasey.barelysorts.Platform.configDir());
         // key and leftPos/topPos are widened by barelysorts.accesswidener.
         Platform.setSortSender((containerId, group, method, key, lockedIds) -> {
             FriendlyByteBuf buffer = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());

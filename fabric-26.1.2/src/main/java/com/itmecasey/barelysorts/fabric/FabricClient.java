@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 public final class FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        com.itmecasey.barelysorts.config.ClientConfigGlue.installFile(com.itmecasey.barelysorts.Platform.configDir());
         Platform.setSortSender((containerId, group, method, key, lockedIds) ->
                 ClientPlayNetworking.send(new FabricSortPayload(containerId, group, method, key, lockedIds)));
         Platform.setKeyCodeReader(mapping -> KeyMappingHelper.getBoundKeyOf(mapping).getValue());

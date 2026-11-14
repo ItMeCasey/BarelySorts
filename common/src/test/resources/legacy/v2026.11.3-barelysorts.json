@@ -1,0 +1,20 @@
+{
+  "minecraft:generic_9x6#90": {
+    "method": "COLUMNS",
+    "key": "QUANTITY",
+    "lockedSlots": [
+      0,
+      53
+    ],
+    "replaceAtOne": false
+  },
+  "player": {
+    "method": "ROWS",
+    "key": "MOD",
+    "lockedSlots": [
+      27,
+      28
+    ],
+    "replaceAtOne": true
+  }
+}

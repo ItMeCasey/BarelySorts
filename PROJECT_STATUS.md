@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-11-13
-Summary: 2026.11.4 (tooltips above our buttons, Shift-click crafting results) is released; 2026.11.5 adds optional ModJS scripting (BarelySorts global) and removes the hints, committed and ready to release on all 15 modules.
+Updated: 2026-11-14
+Summary: 2026.11.5 is released; 2026.11.6 moves the settings into the loader's .toml config (with a one-time migration of the old barelysorts.json to a .back file), committed and ready to release on all 15 modules.
 Spend: none
 
 ## Foundation
@@ -29,6 +29,7 @@ Spend: none
 - [x] Hold X to mark slots and delete with a confirm dialog (w:3)
 - [x] 2026.11.4: buttons, popup and locks draw below item tooltips on every loader and version; verified in frames (w:2)
 - [x] 2026.11.5: optional ModJS scripting (BarelySorts global: sort, quick-move, delete, autofill events, reads, categories and sort orders; docs/scripting.md and wiki page) (w:3)
+- [x] 2026.11.6: client config is config/barelysorts-client.toml (NeoForge ModConfigSpec with config screen, Forge ForgeConfigSpec, Fabric same toml layout); one schema in common; old barelysorts.json imported once and moved to .back; unit tests with a fixture per released version; run on NeoForge 26.3 and Forge 26.2 clients (w:4)
 - [x] 2026.11.5: hints removed (button tooltips are plain names, lock-selection caption, delete-dialog warning, "(choose)") (w:1)
 - [x] 2026.11.4: Shift-click on crafting result slots (2x2, 3x3, modded) is left to the game and crafts the full stack; reproduced and verified in a client (w:2)
 

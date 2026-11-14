@@ -3,6 +3,8 @@ package com.itmecasey.barelysorts.forge;
 import com.itmecasey.barelysorts.BarelySorts;
 import com.itmecasey.barelysorts.Platform;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -27,6 +29,14 @@ public final class ForgeBarelySorts {
                 .consumerMainThread(ForgeSortMessage::handle)
                 .add();
 
+        // The client config: config/barelysorts-client.toml.
+        com.itmecasey.barelysorts.config.ClientConfigGlue.install(FMLPaths.CONFIGDIR.get(), ForgeConfig::read,
+                ForgeConfig::write);
+        context.registerConfig(ModConfig.Type.CLIENT, ForgeConfig.SPEC,
+                com.itmecasey.barelysorts.config.SettingsSchema.FILE_NAME);
+        context.getModEventBus().addListener((ModConfigEvent.Loading e) -> onConfig(e.getConfig()));
+        context.getModEventBus().addListener((ModConfigEvent.Reloading e) -> onConfig(e.getConfig()));
+
         Platform.init(FMLPaths.CONFIGDIR::get,
                 (containerId, group, method, key, lockedIds) -> channel.send(
                         new ForgeSortMessage(containerId, group, method, key, lockedIds), PacketDistributor.SERVER.noArg()));
@@ -42,5 +52,11 @@ public final class ForgeBarelySorts {
                 return screen.getGuiTop();
             }
         });
+    }
+
+    private static void onConfig(ModConfig config) {
+        if (config.getSpec() == ForgeConfig.SPEC) {
+            com.itmecasey.barelysorts.config.ClientConfigGlue.loaded();
+        }
     }
 }

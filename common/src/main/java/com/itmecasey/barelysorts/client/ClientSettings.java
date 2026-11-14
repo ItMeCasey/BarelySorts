@@ -1,72 +1,54 @@
 package com.itmecasey.barelysorts.client;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
 import com.itmecasey.barelysorts.GroupSettings;
-import com.itmecasey.barelysorts.Platform;
+import com.itmecasey.barelysorts.config.SettingsCodec;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.lang.reflect.Type;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Per-group settings kept in the game's config folder. */
+/**
+ * Per-group settings the client works with. They live in the loader's own config file
+ * ({@code config/barelysorts-client.toml}); each loader layer pushes the values in with {@link #replaceAll} when the
+ * config loads or reloads, and gets them back through the {@link Store} whenever one changes.
+ */
 public final class ClientSettings {
-    private static final String FILE_NAME = "barelysorts.json";
-    private static final Type TYPE = new TypeToken<Map<String, GroupSettings>>() {
-    }.getType();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    /** Writes the settings back to the loader's config. */
+    public interface Store {
+        void save(Map<String, GroupSettings> all);
+    }
 
-    private static Map<String, GroupSettings> groups;
+    private static Map<String, GroupSettings> groups = new HashMap<>();
+    private static Store store = all -> {
+    };
 
     private ClientSettings() {
     }
 
-    public static GroupSettings get(String groupKey) {
-        return groups().getOrDefault(groupKey, GroupSettings.DEFAULT);
+    public static synchronized void setStore(Store newStore) {
+        store = newStore;
     }
 
-    public static void put(String groupKey, GroupSettings settings) {
-        groups().put(groupKey, settings);
-        save();
+    /** Replaces everything with what the config holds (load, reload, or the first import of an old file). */
+    public static synchronized void replaceAll(Map<String, GroupSettings> loaded) {
+        groups = new HashMap<>(loaded);
     }
 
-    private static Map<String, GroupSettings> groups() {
-        if (groups == null) {
-            groups = load();
+    public static synchronized Map<String, GroupSettings> all() {
+        return new HashMap<>(groups);
+    }
+
+    public static synchronized GroupSettings get(String groupKey) {
+        GroupSettings own = groups.get(groupKey);
+        if (own != null) {
+            return own;
         }
-        return groups;
+        // A container with no entry of its own uses the container defaults from the config.
+        return groups.getOrDefault(SettingsCodec.CONTAINER_DEFAULT, GroupSettings.DEFAULT)
+                .withReplaceAtOne(false);
     }
 
-    private static Path file() {
-        return Platform.configDir().resolve(FILE_NAME);
-    }
-
-    private static Map<String, GroupSettings> load() {
-        if (!Files.exists(file())) {
-            return new HashMap<>();
-        }
-        try (Reader reader = Files.newBufferedReader(file())) {
-            Map<String, GroupSettings> loaded = GSON.fromJson(reader, TYPE);
-            return loaded == null ? new HashMap<>() : new HashMap<>(loaded);
-        } catch (IOException | RuntimeException e) {
-            return new HashMap<>();
-        }
-    }
-
-    private static void save() {
-        try {
-            Files.createDirectories(file().getParent());
-            try (Writer writer = Files.newBufferedWriter(file())) {
-                GSON.toJson(groups, TYPE, writer);
-            }
-        } catch (IOException e) {
-            // Settings still work for this session; they just will not survive a restart.
-        }
+    public static synchronized void put(String groupKey, GroupSettings settings) {
+        groups.put(groupKey, settings);
+        store.save(new HashMap<>(groups));
     }
 }

@@ -1,0 +1,8 @@
+{
+  "player": {
+    "method": "ROWS",
+    "key": "QUANTITY",
+    "lockedSlots": [],
+    "replaceAtOne": false
+  }
+}

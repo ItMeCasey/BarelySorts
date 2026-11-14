@@ -25,7 +25,8 @@ Set-Content -Path $opts -Value $lines
 Remove-Item -Force (Join-Path $run 'screenshots\barelysorts_*') -ErrorAction SilentlyContinue
 Remove-Item -Force (Join-Path $run 'eula.txt') -ErrorAction SilentlyContinue
 # The mod keeps its settings and locks in the config folder; start every tour from none.
-Remove-Item -Force (Join-Path $run 'config/barelysorts*') -ErrorAction SilentlyContinue
+# BS_KEEP_CONFIG=1 keeps them, to test the first-run migration of an old barelysorts.json placed there beforehand.
+if (-not $env:BS_KEEP_CONFIG) { Remove-Item -Force (Join-Path $run 'config/barelysorts*') -ErrorAction SilentlyContinue }
 
 # Loom's run tasks start the game with the JVM that runs Gradle, so give Gradle the JDK this Minecraft version needs.
 $jdk = switch -Wildcard ($mc) {

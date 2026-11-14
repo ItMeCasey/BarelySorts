@@ -1,0 +1,20 @@
+{
+  "player": {
+    "method": "COLUMNS",
+    "key": "MOD",
+    "lockedSlots": [
+      35,
+      34,
+      10
+    ],
+    "replaceAtOne": true
+  },
+  "net.example.CustomScreen#41": {
+    "method": "ROWS",
+    "key": "MOD",
+    "lockedSlots": [
+      40
+    ],
+    "replaceAtOne": false
+  }
+}

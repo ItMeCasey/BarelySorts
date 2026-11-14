@@ -1,0 +1,20 @@
+{
+  "player": {
+    "method": "COLUMNS",
+    "key": "NAME",
+    "lockedSlots": [
+      0,
+      1,
+      2
+    ],
+    "replaceAtOne": true
+  },
+  "minecraft:generic_9x3#63": {
+    "method": "ROWS",
+    "key": "MOD",
+    "lockedSlots": [
+      13
+    ],
+    "replaceAtOne": false
+  }
+}

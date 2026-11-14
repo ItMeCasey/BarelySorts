@@ -5,6 +5,10 @@ import com.itmecasey.barelysorts.Compat;
 import com.itmecasey.barelysorts.Platform;
 import com.itmecasey.barelysorts.compat.CompatImpl;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -30,11 +34,25 @@ public final class ForgeBarelySorts {
         channel.registerMessage(0, ForgeSortMessage.class, ForgeSortMessage::encode, ForgeSortMessage::decode,
                 ForgeSortMessage::handle);
 
+        // The client config: config/barelysorts-client.toml.
+        com.itmecasey.barelysorts.config.ClientConfigGlue.install(FMLPaths.CONFIGDIR.get(), ForgeConfig::read,
+                ForgeConfig::write);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ForgeConfig.SPEC,
+                com.itmecasey.barelysorts.config.SettingsSchema.FILE_NAME);
+        FMLJavaModLoadingContext.get().getModEventBus().addListener((ModConfigEvent.Loading e) -> onConfig(e.getConfig()));
+        FMLJavaModLoadingContext.get().getModEventBus().addListener((ModConfigEvent.Reloading e) -> onConfig(e.getConfig()));
+
         Platform.init(FMLPaths.CONFIGDIR::get,
                 (containerId, group, method, key, lockedIds) -> channel.sendToServer(
                         new ForgeSortMessage(containerId, group, method, key, lockedIds)));
         if (FMLEnvironment.dist.isClient()) {
             ClientSetup.install();
+        }
+    }
+
+    private static void onConfig(ModConfig config) {
+        if (config.getSpec() == ForgeConfig.SPEC) {
+            com.itmecasey.barelysorts.config.ClientConfigGlue.loaded();
         }
     }
 }
