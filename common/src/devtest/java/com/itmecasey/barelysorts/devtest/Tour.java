@@ -310,6 +310,13 @@ public final class Tour {
         });
         Thread.sleep(2000);
         shot("chest_buttons");
+        // 1c. Hover a top-row slot left of the buttons in every group: its tooltip spans the sort and settings buttons,
+        // and must be drawn on top of them.
+        command("item replace block " + pos[0] + " " + pos[1] + " " + pos[2] + " container.5 with minecraft:diamond_pickaxe");
+        command("item replace entity @p container.14 with minecraft:diamond_sword");
+        Thread.sleep(800);
+        hoverGroupCorner("container", "chest_tooltip_over_buttons");
+        hoverGroupCorner("player", "chest_tooltip_over_player_buttons");
         onClient(() -> setScreen(null));
         Thread.sleep(500);
 
@@ -322,6 +329,31 @@ public final class Tour {
         command("setblock " + table + " minecraft:crafting_table");
         craft(server, "crafting table 3x3", null, new BlockPos(pos[0], pos[1], pos[2] + 3));
         forceShift = false;
+    }
+
+    /** Moves the game's own mouse handler onto the top-right slot of a group and saves a frame of the tooltip. */
+    private static void hoverGroupCorner(String name, String frame) throws Exception {
+        Group g = group(name);
+        net.minecraft.world.inventory.Slot best = null;
+        for (net.minecraft.world.inventory.Slot slot : screen().getMenu().slots) {
+            int sx = Platform.guiOrigin().left(screen()) + slot.x + 8;
+            int sy = Platform.guiOrigin().top(screen()) + slot.y + 8;
+            if (slot.hasItem() && sx > g.left() && sx < g.sortButtonX() - 8 && sy > g.top() && sy < g.top() + 22
+                    && (best == null || slot.x > best.x)) {
+                best = slot;
+            }
+        }
+        log("corner slot for " + name + ": " + (best == null ? "NONE" : best.index));
+        if (best == null) {
+            return;
+        }
+        int mx = Platform.guiOrigin().left(screen()) + best.x + 8;
+        int my = Platform.guiOrigin().top(screen()) + best.y + 8;
+        onClient(() -> invokeMouse("onMove", Compat.windowHandle(),
+                mx * (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth(),
+                my * (double) mc.getWindow().getScreenHeight() / mc.getWindow().getGuiScaledHeight()));
+        Thread.sleep(1200);
+        shot(frame);
     }
 
     private static void craft(MinecraftServer server, String label, Runnable openClient, BlockPos tablePos)
