@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-08
-Summary: 2026.11.6 is committed and ready to release; 2026.12.2 (menu rules: any mod or the player says where the buttons show or hide) is built and tested on NeoForge, not committed or released.
+Summary: 2026.12.2 (menu rules: any mod or the player says where the buttons show or hide) is released on GitHub and CurseForge without Fabric 26.2, whose build is broken by a missing Mojang library.
 Spend: none
 
 ## Foundation
