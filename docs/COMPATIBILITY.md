@@ -13,6 +13,10 @@ overlay and no integration code was written. Checked on 2026-11-05.
 | SMWTI | Not applicable: no blocks or entities | n/a | n/a | n/a | n/a | n/a |
 | Jade | Not applicable | n/a | n/a | n/a | n/a | n/a |
 
+## Other mods' menus (menu rules)
+
+Any mod, and the player, can say where the sort and settings buttons show or hide on a menu: a `barelysorts.menus.json` in the mod's jar, `config/barelysorts-menus.json`, the `BarelySortsApi` class, or ModJS. No dependency is needed and nothing changes for a mod that does not use it. Format, match forms and examples: [menus.md](menus.md). Barely Sorts' own exclusions (vanilla workstations, Applied Energistics 2, the creative item picker) are rules of the lowest priority and can be overridden the same way.
+
 ## What was checked instead
 
 The only way sorting touches a viewer is the keyboard and mouse. The sort key (R) and middle-click act only when the

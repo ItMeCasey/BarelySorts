@@ -39,10 +39,10 @@ public record Group(String name, String settingsKey, List<Slot> slots, int left,
                 container.add(slot);
             }
         }
-        if (!playerMain.isEmpty()) {
+        if (!playerMain.isEmpty() && Sorter.isGroupSupported(screen.getMenu(), Sorter.GROUP_PLAYER)) {
             groups.add(bounds(Sorter.GROUP_PLAYER, "player", playerMain, screen));
         }
-        if (!container.isEmpty()) {
+        if (!container.isEmpty() && Sorter.isGroupSupported(screen.getMenu(), Sorter.GROUP_CONTAINER)) {
             groups.add(bounds(Sorter.GROUP_CONTAINER, containerKey(screen), container, screen));
         }
         return groups;

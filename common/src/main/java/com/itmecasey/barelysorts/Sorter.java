@@ -11,6 +11,8 @@ import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import com.itmecasey.barelysorts.menus.MenuRuleFiles;
+import com.itmecasey.barelysorts.menus.MenuRules;
 import com.itmecasey.barelysorts.script.ItemView;
 import com.itmecasey.barelysorts.script.SortEvent;
 import com.itmecasey.barelysorts.script.SortScripts;
@@ -41,27 +43,38 @@ public final class Sorter {
     }
 
     /**
-     * Vanilla workstations: crafting grids, furnaces, the anvil and the rest. They get no buttons and are never sorted.
-     * Matched by class name so the same list works on every version.
-     */
-    private static final java.util.Set<String> WORKSTATIONS = java.util.Set.of(
-            "CraftingMenu", "AbstractFurnaceMenu", "AnvilMenu", "StonecutterMenu", "GrindstoneMenu",
-            "EnchantmentMenu", "BrewingStandMenu", "LoomMenu", "CartographyTableMenu", "SmithingMenu",
-            "MerchantMenu", "BeaconMenu");
-
-    /**
-     * Whether a menu may be sorted or emptied. The creative item picker is client-only, and Applied Energistics 2
-     * terminals show a virtual network grid, so neither is touched. Anything else, including other mods' storage, is.
+     * Whether a menu may be sorted or emptied at all, that is, whether any group of it keeps its buttons. By default
+     * everything is, except what {@link MenuRules} leaves alone itself (vanilla workstations, Applied Energistics 2
+     * terminals, the client-only creative item picker); mods and the player can change that with menu rules.
      */
     public static boolean isSupported(AbstractContainerMenu menu) {
+        MenuRuleFiles.ensureLoaded();
+        return MenuRules.anyShown(classNames(menu), typeId(menu));
+    }
+
+    /** Whether one group ({@link #GROUP_PLAYER} or {@link #GROUP_CONTAINER}) of a menu gets buttons and may be sorted. */
+    public static boolean isGroupSupported(AbstractContainerMenu menu, String group) {
+        MenuRuleFiles.ensureLoaded();
+        return MenuRules.allows(classNames(menu), typeId(menu), group);
+    }
+
+    /** The menu's class name, then each superclass's, as rules match on them. */
+    private static List<String> classNames(AbstractContainerMenu menu) {
+        List<String> names = new ArrayList<>();
         for (Class<?> type = menu.getClass(); type != null; type = type.getSuperclass()) {
-            String name = type.getName();
-            if (name.startsWith("appeng.") || name.endsWith("ItemPickerMenu")
-                    || WORKSTATIONS.contains(type.getSimpleName())) {
-                return false;
-            }
+            names.add(type.getName());
         }
-        return true;
+        return names;
+    }
+
+    /** The menu type's registry id, or null for menus that have none (the creative screen's). */
+    private static String typeId(AbstractContainerMenu menu) {
+        try {
+            var key = BuiltInRegistries.MENU.getKey(menu.getType());
+            return key == null ? null : key.toString();
+        } catch (UnsupportedOperationException e) {
+            return null;
+        }
     }
 
     /**
@@ -114,7 +127,7 @@ public final class Sorter {
         }
         AbstractContainerMenu menu = player.containerMenu;
         // The creative item picker is a client-only menu; its slots hold infinite stacks and are never sorted.
-        if (menu.containerId != containerId || !isSupported(menu)) {
+        if (menu.containerId != containerId || !isGroupSupported(menu, group)) {
             return;
         }
         // Locked slots keep their contents and are left out of the sort entirely.

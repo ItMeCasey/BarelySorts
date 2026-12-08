@@ -114,6 +114,10 @@ public final class Tour {
             extras(server, pos);
             return;
         }
+        if ("rules".equals(System.getenv("BS_TOUR_PART"))) {
+            rules(server, pos);
+            return;
+        }
         command("setblock " + at + " minecraft:chest");
         String[][] chest = {{"0", "cobblestone 10"}, {"1", "diamond 3"}, {"2", "cobblestone 20"}, {"3", "apple 5"},
                 {"4", "iron_ingot 7"}, {"5", "oak_log 5"}, {"6", "iron_ingot 30"}, {"7", "stone 64"}, {"8", "coal 12"}};
@@ -230,6 +234,96 @@ public final class Tour {
         Thread.sleep(1200);
         shot("autofill_hotbar");
         dump(server, "autofill with cobblestone in unlocked slot 22 (slot 0 must hold cobblestone)");
+    }
+
+    /**
+     * Menu rules (the plugin mechanism). Run alone with BS_TOUR_PART=rules. A chest shows both groups by default; a rule
+     * registered through the public API (by reflection, as a mod without a dependency would) hides or limits them, on
+     * the client (buttons) and the server (whether a sort is allowed). Then every Barely Tinkered station is opened
+     * (when that mod is installed): its own barelysorts.menus.json, if the jar has one, decides.
+     */
+    private static void rules(MinecraftServer server, int[] pos) throws Exception {
+        String at = pos[0] + " " + pos[1] + " " + pos[2];
+        command("setblock " + at + " minecraft:chest");
+        command("item replace block " + at + " container.0 with minecraft:diamond 3");
+        Thread.sleep(800);
+        Class<?> api = Class.forName("com.itmecasey.barelysorts.api.BarelySortsApi");
+        java.lang.reflect.Method menu = api.getMethod("menu", String.class, String.class);
+        Class<?> rules = Class.forName("com.itmecasey.barelysorts.menus.MenuRules");
+        java.lang.reflect.Method reset = rules.getMethod("reset");
+        // Reset drops every rule that is not built in, including the ones read from jars; forgetting the files makes
+        // the next menu read them again.
+        java.lang.reflect.Method forget = Class.forName("com.itmecasey.barelysorts.menus.MenuRuleFiles").getMethod("forget");
+
+        chestGroups(server, pos, "default, no rule");
+        shot("rules_chest_default");
+        menu.invoke(null, "minecraft:generic_9x3", "");
+        chestGroups(server, pos, "rule hide-all on minecraft:generic_9x3");
+        shot("rules_chest_hidden");
+        menu.invoke(null, "minecraft:generic_9x3", "player");
+        chestGroups(server, pos, "rule show only player");
+        shot("rules_chest_player_only");
+        menu.invoke(null, "ChestMenu", "container");
+        chestGroups(server, pos, "class rule ChestMenu container only, same source and later wins over the type rule");
+        reset.invoke(null);
+        forget.invoke(null);
+        chestGroups(server, pos, "after reset");
+
+        int x = 3;
+        for (String station : new String[] {"forging_anvil", "sewing_machine", "part_bench", "assembly_table"}) {
+            BlockPos at2 = new BlockPos(pos[0] + x++, pos[1], pos[2]);
+            command("setblock " + at2.getX() + " " + at2.getY() + " " + at2.getZ() + " barelytinkered:" + station);
+            Thread.sleep(500);
+            boolean[] opened = new boolean[1];
+            onServer(server, () -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+                var level = (ServerLevel) p.level();
+                var provider = level.getBlockState(at2).getMenuProvider(level, at2);
+                if (provider != null) {
+                    p.openMenu(provider);
+                    opened[0] = true;
+                }
+            });
+            if (!opened[0]) {
+                log("RULES station " + station + ": no menu (mod not installed?)");
+                continue;
+            }
+            Thread.sleep(2000);
+            boolean[] serverGroups = new boolean[2];
+            onServer(server, () -> {
+                var m = server.getPlayerList().getPlayers().get(0).containerMenu;
+                serverGroups[0] = com.itmecasey.barelysorts.Sorter.isGroupSupported(m, "player");
+                serverGroups[1] = com.itmecasey.barelysorts.Sorter.isGroupSupported(m, "container");
+            });
+            List<String> names = new ArrayList<>();
+            Group.of(screen()).forEach(g -> names.add(g.name()));
+            log("RULES station " + station + ": client groups " + names + ", server allows player/container "
+                    + serverGroups[0] + "/" + serverGroups[1] + ", menu " + screen().getMenu().getClass().getName());
+            shot("rules_station_" + station);
+            onClient(() -> setScreen(null));
+            Thread.sleep(500);
+        }
+    }
+
+    private static void chestGroups(MinecraftServer server, int[] pos, String label) throws Exception {
+        onServer(server, () -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            p.openMenu((MenuProvider) ((ServerLevel) p.level()).getBlockEntity(new BlockPos(pos[0], pos[1], pos[2])));
+        });
+        Thread.sleep(1500);
+        List<String> names = new ArrayList<>();
+        Group.of(screen()).forEach(g -> names.add(g.name()));
+        boolean[] serverGroups = new boolean[2];
+        onServer(server, () -> {
+            var m = server.getPlayerList().getPlayers().get(0).containerMenu;
+            serverGroups[0] = com.itmecasey.barelysorts.Sorter.isGroupSupported(m, "player");
+            serverGroups[1] = com.itmecasey.barelysorts.Sorter.isGroupSupported(m, "container");
+        });
+        log("RULES chest (" + label + "): client groups " + names + ", server allows player/container "
+                + serverGroups[0] + "/" + serverGroups[1]);
+        if (label.startsWith("default") || label.startsWith("rule hide")) {
+            Thread.sleep(300);
+        }
     }
 
     /** Tooltip draw order and Shift-click on crafting results. Run alone with BS_TOUR_PART=extras. */

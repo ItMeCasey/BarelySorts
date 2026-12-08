@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.1 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3)
+
+- Menu rules: any mod, and the player, can say where the sort and settings buttons show or hide, instead of Barely Sorts keeping a fixed list. A rule matches a menu by its type id (`mymod:station`), class name (subclasses included) or a pattern with `*`, and names the groups that keep their buttons (`player`, `container`; none hides everything). Four routes, all optional: a `barelysorts.menus.json` at the root of the mod's jar (no code, no dependency), `config/barelysorts-menus.json` for the player (beats every mod), the `com.itmecasey.barelysorts.api.BarelySortsApi` class (strings only, reflection friendly), and ModJS startup scripts (`BarelySorts.menuButtons`, `BarelySorts.hideMenuButtons`). Rules apply to the buttons on the client and to whether the server allows a sort. See docs/menus.md.
+- The built-in exclusions (vanilla workstations, Applied Energistics 2, the creative item picker) are now the lowest-priority rules, so a mod or the player can override them. A menu no rule matches behaves exactly as before.
+- Checked in a real NeoForge 26.2 client: a chest shows buttons on both groups; a rule through the API hid them all, then kept only the player group, with the server agreeing each time; Barely Tinkered's four stations showed buttons without a rule and none with a `barelysorts.menus.json` in its jar.
+
 ## 2026.11.6 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3)
 
 - Settings live in the loader's standard config now: `config/barelysorts-client.toml`, a client config with comments and allowed values, instead of the hand-written `config/barelysorts.json`. Forge and NeoForge build it from their config spec (`ForgeConfigSpec`, `ModConfigSpec`) and reload it when the file changes; NeoForge 1.21.1 and newer also get the in-game config screen (Mods, Barely Sorts, Config). Fabric has no config system of its own, so it reads and writes the same toml layout directly. One list of keys, defaults, ranges and descriptions in common code (`SettingsSchema`) feeds every loader.

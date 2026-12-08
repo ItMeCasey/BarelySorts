@@ -35,6 +35,15 @@ Every event runs on the server thread. Events marked cancellable have `cancel()`
 | `registerSortOrder(name, fn)` | adds a named order, `(a, b) => number`, negative when `a` goes first |
 | `useSortOrder(name)` | uses that order instead of the player's key for every sort; `null` stops |
 
+## Menu rules
+
+| Call | Does |
+|---|---|
+| `menuButtons(match, groups)` | chooses which groups (`'player'`, `'container'`) keep their sort and settings buttons on a menu; `match` is a menu type id, a class name or a pattern with a leading or trailing `*` |
+| `hideMenuButtons(match)` | no buttons on that menu |
+
+Use these in startup scripts: they run on the client, which draws the buttons, and on the server, which allows the sort. See [menus.md](menus.md).
+
 ## Example
 
 ```js

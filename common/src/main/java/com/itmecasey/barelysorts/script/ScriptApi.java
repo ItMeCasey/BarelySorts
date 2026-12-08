@@ -13,7 +13,7 @@ import java.util.function.ToIntBiFunction;
  * <p>Events: {@code onSort} (before, cancellable, can change {@code method} and {@code key}), {@code onSorted},
  * {@code onQuickMove}, {@code onDelete} and {@code onAutofill} (before, cancellable). Reads: {@code sortMode},
  * {@code lockedSlots}, {@code toolSwap}. Content: {@code registerSortOrder}, {@code useSortOrder}, {@code category},
- * {@code categoryOrder}.
+ * {@code categoryOrder}. Menus: {@code menuButtons}, {@code hideMenuButtons}.
  */
 public final class ScriptApi {
     private final String owner;
@@ -99,6 +99,22 @@ public final class ScriptApi {
     /** Orders the categories; unlisted ones follow in the order they were defined. */
     public void categoryOrder(List<?> names) {
         SortScripts.categoryOrder(owner, names == null ? null : strings(names));
+    }
+
+    /**
+     * Chooses where the sort and settings buttons show for a menu: {@code match} is a menu type id
+     * ({@code "mymod:station"}), a class name or a pattern with a leading or trailing {@code *}; {@code groups} lists
+     * the groups that keep their buttons ({@code "player"}, {@code "container"}), and {@code []} hides them all.
+     * Use it in startup scripts, which run on the client (draws the buttons) and the server (allows the sort).
+     */
+    public void menuButtons(String match, List<?> groups) {
+        com.itmecasey.barelysorts.menus.MenuRules.add(com.itmecasey.barelysorts.menus.MenuRules.Source.MOD,
+                "script:" + owner, match, strings(groups));
+    }
+
+    /** No sort or settings buttons on this menu. */
+    public void hideMenuButtons(String match) {
+        menuButtons(match, List.of());
     }
 
     private static List<String> strings(List<?> values) {

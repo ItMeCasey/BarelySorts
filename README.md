@@ -15,6 +15,10 @@ sorts it, and a hamburger that opens its settings.
 - **Autofill:** when the last item in a hotbar slot is used up, the same item moves in from the main inventory.
 - **Quick-move:** ctrl-click moves one item, shift-ctrl-click moves every item of that type, and holding shift and the left mouse button while dragging moves each stack you pass.
 
+## For other mods
+
+A mod can say where the sort and settings buttons show or hide on its own menus, with a JSON file in its jar, a small API, or ModJS. Nothing is required: a mod that does not use it is unaffected. See [docs/menus.md](docs/menus.md).
+
 ## Versions and loaders
 
 One combined jar per Minecraft version works on Forge, NeoForge and Fabric: 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.
@@ -31,7 +35,7 @@ The 1.20.1 jar (2026.11.3) is reobfuscated to the names a real game uses and was
 ## Known gaps
 
 - Middle-click and R sort the group under the mouse. R may conflict with the recipe book key in some screens.
-- Vanilla crafting grids and machines, creative screens and Applied Energistics 2 screens are deliberately left alone.
+- Vanilla crafting grids and machines, creative screens and Applied Energistics 2 screens are left alone by default; any mod or the player can change that with menu rules ([docs/menus.md](docs/menus.md)).
 
 ## Other mods
 

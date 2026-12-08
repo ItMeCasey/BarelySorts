@@ -39,6 +39,7 @@ public final class ModJsBridge {
                     }
                     // Loading this script type again replaces what it registered before.
                     SortScripts.clearOwner(type);
+                    com.itmecasey.barelysorts.menus.MenuRules.clearOwner("script:" + type);
                     put.invoke(null, args[2], "BarelySorts", javaToJs.invoke(null, new ScriptApi(type), args[2]));
                     return null;
                 }

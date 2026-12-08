@@ -1,0 +1,55 @@
+package com.itmecasey.barelysorts.api;
+
+import com.itmecasey.barelysorts.menus.MenuRules;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Public API for other mods: say where Barely Sorts shows its sort and settings buttons. Everything is optional and
+ * takes plain strings, so a mod can call it through reflection with no dependency on Barely Sorts at compile time.
+ * A mod that needs no code at all can ship {@code barelysorts.menus.json} in its jar instead (see
+ * {@code MenuRuleFiles}).
+ *
+ * <p>Call it during mod setup on both the client and the server (the client draws the buttons, the server decides
+ * whether a sort is allowed). Rules are looked up when a menu opens, so the order mods load in does not matter.
+ *
+ * <p>{@code match} is a menu type id ({@code mymod:station}), a full class name, a simple class name, or a pattern
+ * with a leading or trailing {@code *}. A class match covers every subclass. Groups are {@code "player"} (the player's
+ * main inventory) and {@code "container"} (the menu's own storage slots).
+ */
+public final class BarelySortsApi {
+    private static final String OWNER = "api";
+
+    private BarelySortsApi() {
+    }
+
+    /** No sort or settings buttons on this menu at all. */
+    public static void hide(String match) {
+        MenuRules.add(MenuRules.Source.MOD, OWNER, match, List.of());
+    }
+
+    /** Buttons on every group, even where Barely Sorts would normally leave the menu alone. */
+    public static void showAll(String match) {
+        MenuRules.add(MenuRules.Source.MOD, OWNER, match, List.of(MenuRules.PLAYER, MenuRules.CONTAINER));
+    }
+
+    /** Buttons only on the named groups; a group left out gets none. */
+    public static void showOnly(String match, String... groups) {
+        MenuRules.add(MenuRules.Source.MOD, OWNER, match, groups == null ? List.of() : List.of(groups));
+    }
+
+    /**
+     * The same as {@link #showOnly} with the groups in one comma separated string ({@code "player,container"};
+     * an empty string hides everything). Easiest to call by reflection.
+     */
+    public static void menu(String match, String groups) {
+        List<String> list = new ArrayList<>();
+        for (String group : (groups == null ? "" : groups).split(",")) {
+            if (!group.isBlank()) {
+                list.add(group.strip());
+            }
+        }
+        MenuRules.add(MenuRules.Source.MOD, OWNER, match, list);
+    }
+}
