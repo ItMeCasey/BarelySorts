@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-08
-Summary: 2026.11.6 is committed and ready to release; 2026.12.1 (menu rules: any mod or the player says where the buttons show or hide) is built and tested on NeoForge, not committed or released.
+Summary: 2026.11.6 is committed and ready to release; 2026.12.2 (menu rules: any mod or the player says where the buttons show or hide) is built and tested on NeoForge, not committed or released.
 Spend: none
 
 ## Foundation
@@ -34,7 +34,7 @@ Spend: none
 - [x] 2026.11.5: hints removed (button tooltips are plain names, lock-selection caption, delete-dialog warning, "(choose)") (w:1)
 - [x] 2026.11.4: Shift-click on crafting result slots (2x2, 3x3, modded) is left to the game and crafts the full stack; reproduced and verified in a client (w:2)
 
-## Menu rules (2026.12.1)
+## Menu rules (2026.12.2)
 - [x] Rules class with no Minecraft types (match by menu type id or class, groups player/container, built-in exclusions as lowest-priority rules) and 13 unit tests (w:2)
 - [x] Four declaration routes: barelysorts.menus.json in a mod jar, config/barelysorts-menus.json, BarelySortsApi (strings only), ModJS startup scripts (w:3)
 - [x] Sorter and button drawing use the rules; hardcoded BaseStationMenu hot-fix removed (w:1)
@@ -42,7 +42,7 @@ Spend: none
 - [x] Real NeoForge 26.2 client run: API rule hides and limits the buttons on a chest with the server agreeing; Barely Tinkered stations show buttons without a rule and none with the jar file (w:2)
 - [~] Unit tests pass (13 new); compiled on NeoForge 1.21.1, 26.1.2, 26.2, 26.3, Forge 1.20.1 and Fabric 1.21.1 (all share the same common code); the other layers not built, and the jar-file route not yet seen in a Forge or Fabric client (w:2)
 - [x] Wiki page "Menu rules" and the scripting page deployed to itmecasey.com/wiki/barelysorts (2026-12-08) (w:1)
-- [~] Release 2026.12.1 without Fabric 26.2 (its build cannot resolve lwjgl-freetype 3.4.1-mojang-2.15.0.3; fabric-26.2 stays at 2026.11.6) (w:1)
+- [~] Release 2026.12.2 without Fabric 26.2 (its build cannot resolve lwjgl-freetype 3.4.1-mojang-2.15.0.3; fabric-26.2 stays at 2026.11.6) (w:1)
 - [ ] Fix the Fabric 26.2 build, then release it (w:2)
 
 ## Testing and release

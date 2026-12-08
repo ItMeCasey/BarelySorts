@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.12.1 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Fabric 26.2 stays at 2026.11.6)
+## 2026.12.2 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Fabric 26.2 stays at 2026.11.6)
 
 - Fabric on 26.2 is not part of this release: its build cannot resolve `lwjgl-freetype 3.4.1-mojang-2.15.0.3`, which Mojang's 26.2 library list now asks for and no repository has. The 26.2 jar has Forge and NeoForge only until that is fixed.
 - Menu rules: any mod, and the player, can say where the sort and settings buttons show or hide, instead of Barely Sorts keeping a fixed list. A rule matches a menu by its type id (`mymod:station`), class name (subclasses included) or a pattern with `*`, and names the groups that keep their buttons (`player`, `container`; none hides everything). Four routes, all optional: a `barelysorts.menus.json` at the root of the mod's jar (no code, no dependency), `config/barelysorts-menus.json` for the player (beats every mod), the `com.itmecasey.barelysorts.api.BarelySortsApi` class (strings only, reflection friendly), and ModJS startup scripts (`BarelySorts.menuButtons`, `BarelySorts.hideMenuButtons`). Rules apply to the buttons on the client and to whether the server allows a sort. See docs/menus.md.
