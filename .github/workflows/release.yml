@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 0
       - id: plan
         run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then release="${GITHUB_REF_NAME#v}"; else release=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## \([^ ]*\).*//'); fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then release="${GITHUB_REF_NAME#v}"; else release=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## \([^ ]*\).*/\1/'); fi
           python3 .github/scripts/plan_matrix.py release --tag "$release"
       - name: Something must match the tag
         if: steps.plan.outputs.any != 'true'
@@ -89,7 +89,7 @@ jobs:
       - name: Check the version
         id: version
         run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then release="${GITHUB_REF_NAME#v}"; else release=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## \([^ ]*\).*//'); fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then release="${GITHUB_REF_NAME#v}"; else release=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## \([^ ]*\).*/\1/'); fi
           released=""
           for mc in 1.20.1 1.21.1 26.1.2 26.2 26.3; do
             versions=$(grep -h '^mod_version=' *-$mc/gradle.properties | sed 's/^mod_version=//' | sort -u)
