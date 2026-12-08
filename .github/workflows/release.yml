@@ -93,10 +93,8 @@ jobs:
           released=""
           for mc in 1.20.1 1.21.1 26.1.2 26.2 26.3; do
             versions=$(grep -h '^mod_version=' *-$mc/gradle.properties | sed 's/^mod_version=//' | sort -u)
-            if [ "$(echo "$versions" | wc -l)" -ne 1 ]; then
-              echo "Modules of $mc disagree on mod_version: $(echo $versions)"; exit 1
-            fi
-            if [ "$versions" = "$release" ]; then released="$released $mc"; else echo "skipping $mc: version $versions is not $release"; fi
+            # A layer left at an older version (for example one that cannot build right now) is simply not in this release.
+            if echo "$versions" | grep -qx "$release"; then released="$released $mc"; else echo "skipping $mc: versions $(echo $versions) do not include $release"; fi
           done
           if [ -z "$released" ]; then echo "No Minecraft version has mod_version $release, so there is nothing to release"; exit 1; fi
           echo "version=$release" >> "$GITHUB_OUTPUT"

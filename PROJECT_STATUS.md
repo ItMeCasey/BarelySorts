@@ -42,7 +42,8 @@ Spend: none
 - [x] Real NeoForge 26.2 client run: API rule hides and limits the buttons on a chest with the server agreeing; Barely Tinkered stations show buttons without a rule and none with the jar file (w:2)
 - [~] Unit tests pass (13 new); compiled on NeoForge 1.21.1, 26.1.2, 26.2, 26.3, Forge 1.20.1 and Fabric 1.21.1 (all share the same common code); the other layers not built, and the jar-file route not yet seen in a Forge or Fabric client (w:2)
 - [x] Wiki page "Menu rules" and the scripting page deployed to itmecasey.com/wiki/barelysorts (2026-12-08) (w:1)
-- [ ] Release 2026.12.1 (Casey says when) (w:1)
+- [~] Release 2026.12.1 without Fabric 26.2 (its build cannot resolve lwjgl-freetype 3.4.1-mojang-2.15.0.3; fabric-26.2 stays at 2026.11.6) (w:1)
+- [ ] Fix the Fabric 26.2 build, then release it (w:2)
 
 ## Testing and release
 - [x] Unit tests for the shared logic (w:2)
