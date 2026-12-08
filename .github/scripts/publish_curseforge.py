@@ -34,13 +34,23 @@ RELEASE_TYPES = ("alpha", "beta", "release")
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def minecraft_version_of(minecraft):
-    """The mod_version shared by the modules of one Minecraft version (they must agree), or None."""
-    found = set()
+def module_versions(minecraft):
+    """mod_version of each loader's module for one Minecraft version: {"Forge": "2026.12.2", ...}."""
+    found = {}
     for props in ROOT.glob(f"*-{minecraft}/gradle.properties"):
+        loader = {"forge": "Forge", "neoforge": "NeoForge", "fabric": "Fabric"}.get(props.parent.name.split("-", 1)[0])
         for line in props.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
-                found.add(line.split("=", 1)[1].strip())
+                found[loader] = line.split("=", 1)[1].strip()
+    return found
+
+
+def minecraft_version_of(minecraft, wanted=None):
+    """The release version of one Minecraft version: `wanted` when any of its modules carries it (a layer left at an
+    older version is simply not in that release), else the one version they share, or None."""
+    found = set(module_versions(minecraft).values())
+    if wanted in found:
+        return wanted
     if len(found) > 1:
         sys.exit(f"Modules of Minecraft {minecraft} disagree on mod_version: {sorted(found)}")
     return found.pop() if found else None
@@ -105,14 +115,15 @@ def main():
     changelog = args.changelog_file.read_text(encoding="utf-8")
     plan = []
     for minecraft, java in MINECRAFT.items():
-        own = minecraft_version_of(minecraft)
+        own = minecraft_version_of(minecraft, args.version)
         if own != args.version:
             print(f"skipping Minecraft {minecraft}: mod_version {own} is not {args.version}")
             continue
         jar = args.jars / f"barelysorts-mc{minecraft}-{args.version}.jar"
         if not jar.is_file():
             sys.exit(f"Missing combined jar {jar}")
-        ids = [resolve(versions, minecraft), *(resolve(versions, loader) for loader in LOADERS),
+        ids = [resolve(versions, minecraft), *(resolve(versions, loader) for loader in LOADERS
+                 if module_versions(minecraft).get(loader) == args.version),
                resolve(versions, "Client"), resolve(versions, "Server")]
         try:
             ids.append(resolve(versions, java))
