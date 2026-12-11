@@ -35,6 +35,8 @@ $jdk = switch -Wildcard ($mc) {
     default { 'C:/Program Files/Microsoft/jdk-25.0.4.7-hotspot' }
 }
 $env:JAVA_HOME = $jdk
+# Tests are silent anyway: give OpenAL its dummy output, so a client never depends on (or crashes in) this PC's audio devices.
+$env:ALSOFT_DRIVERS = 'null'
 # Optional extra JVM flags for a flaky machine, e.g. $env:BS_TOUR_JVM = '-XX:TieredStopAtLevel=1' (C1 only, avoids JIT crashes).
 if ($env:BS_TOUR_JVM) { $env:JAVA_TOOL_OPTIONS = $env:BS_TOUR_JVM }
 
