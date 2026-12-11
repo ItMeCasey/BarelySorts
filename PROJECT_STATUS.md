@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-11
-Summary: 2026.12.3 (a void list per inventory) is written and mostly compile-checked, not yet played or released; 2026.12.2 is the latest release.
+Summary: 2026.12.2 is released; 2026.12.3 (void list) is code complete and passes every build on GitHub, not yet tried in a game or released.
 Spend: none
 
 ## Foundation
