@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.4 (Minecraft 26.3: Forge, NeoForge and Fabric)
+
+- Fabric on 26.3 gets the void list and the rest of 2026.12.3. Forge and NeoForge on 26.3 are unchanged; they are rebuilt so one jar holds all three loaders.
+
 ## 2026.12.3 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3, including Fabric 26.2; Fabric 26.3 stays at 2026.12.2)
 
 - Void list: every inventory group has its own list of items that are deleted when they enter it, chosen like the locked slots. Open it from the new "Void" row in the group's settings. Add an item by clicking a slot that holds it, by clicking the panel with it on the cursor, or by dragging it out of BEI, JEI, REI or EMI; click a listed item to remove it. The panel also has a search box over every item, and recipe viewers keep their item lists off it.

@@ -55,7 +55,7 @@ Spend: none
 - [~] Forge 1.21.1: builds on GitHub; ForgeGradle's recompile step crashes on this PC only (w:1)
 - [x] Void list checked by the client tour (BS_TOUR_PART=void) on 13 builds; viewer drags on NeoForge (w:3)
 - [x] Fabric 26.3 client crash traced to this PC's audio (OpenAL, output held by another program); void and sorting tours pass with a dummy audio output (w:2)
-- [ ] Release the 26.3 jar with Fabric included (all three 26.3 builds at 2026.12.4) (w:1)
+- [~] Release the 26.3 jar with Fabric included (all three 26.3 builds at 2026.12.4) (w:1)
 - [x] Release 2026.12.3 (v2026.12.3 GitHub pre-release; five jars uploaded to CurseForge as beta, file ids 10218483 to 10218488, 2026-12-11) (w:1)
 - [~] CurseForge review of the 2026.12.3 files (not yet listed on 2026-12-11) (w:1)
 - [x] Wiki deployed with the Void list page (w:1)
