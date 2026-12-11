@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-11
-Summary: The void list is released as beta on every build (2026.12.4 on 26.3, 2026.12.3 elsewhere); CurseForge review is pending.
+Summary: The void list is released as beta on every Minecraft version; the 1.20.1 CurseForge file is missing its NeoForge tag.
 Spend: none
 
 ## Foundation
@@ -57,7 +57,8 @@ Spend: none
 - [x] Fabric 26.3 client crash traced to this PC's audio (OpenAL, output held by another program); void and sorting tours pass with a dummy audio output (w:2)
 - [x] Release the 26.3 jar with Fabric included: v2026.12.4 GitHub pre-release and CurseForge beta file 10220370, 2026-12-11 (w:1)
 - [x] Release 2026.12.3 (v2026.12.3 GitHub pre-release; five jars uploaded to CurseForge as beta, file ids 10218483 to 10218488, 2026-12-11) (w:1)
-- [~] CurseForge review of the 2026.12.3 files (not yet listed on 2026-12-11) (w:1)
+- [x] CurseForge lists the 2026.12.3 and 2026.12.4 files (checked 2026-12-11) (w:1)
+- [ ] Tag NeoForge on the 1.20.1 CurseForge file and in future uploads (the 2026.12.3 file lists Forge and Fabric only) (w:1)
 - [x] Wiki deployed with the Void list page (w:1)
 
 ## Testing and release
