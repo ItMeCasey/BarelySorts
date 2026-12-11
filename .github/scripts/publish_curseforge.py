@@ -42,6 +42,9 @@ def module_versions(minecraft):
         for line in props.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
                 found[loader] = line.split("=", 1)[1].strip()
+    # NeoForge 1.20.1 runs the Forge layer of the combined jar (neoforge-1.20.1 is never built), so it follows Forge.
+    if minecraft == "1.20.1" and "Forge" in found:
+        found["NeoForge"] = found["Forge"]
     return found
 
 

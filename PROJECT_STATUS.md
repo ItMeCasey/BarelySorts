@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-11
-Summary: The void list is released as beta on every Minecraft version; the 1.20.1 CurseForge file is missing its NeoForge tag.
+Summary: The void list is released as beta on every Minecraft version; the 2026.12.3 file for 1.20.1 still needs its NeoForge tag on CurseForge.
 Spend: none
 
 ## Foundation
@@ -58,7 +58,8 @@ Spend: none
 - [x] Release the 26.3 jar with Fabric included: v2026.12.4 GitHub pre-release and CurseForge beta file 10220370, 2026-12-11 (w:1)
 - [x] Release 2026.12.3 (v2026.12.3 GitHub pre-release; five jars uploaded to CurseForge as beta, file ids 10218483 to 10218488, 2026-12-11) (w:1)
 - [x] CurseForge lists the 2026.12.3 and 2026.12.4 files (checked 2026-12-11) (w:1)
-- [ ] Tag NeoForge on the 1.20.1 CurseForge file and in future uploads (the 2026.12.3 file lists Forge and Fabric only) (w:1)
+- [x] Upload script tags NeoForge on 1.20.1 files from the Forge build (w:1)
+- [ ] Casey: tick NeoForge on the 2026.12.3 file for 1.20.1 in CurseForge's Files tab (w:1)
 - [x] Wiki deployed with the Void list page (w:1)
 
 ## Testing and release
