@@ -14,8 +14,7 @@ Drag onto the void list, by build ("none" means that viewer has no build for it)
 | BEI | yes | none | yes | yes | none | yes | yes | none |
 
 BEI runs the same plugin as JEI (its JEI-plugin bridge passes drags to ghost-ingredient handlers), so it needs no code of
-its own. On Forge 26.x the plugin is there for BEI, as JEI has no build for it. The viewer drags are compile-checked only; none has been tried in a client. Forge 1.21.1 could not be built
-on 2026-12-11 (ForgeGradle's recompile step crashes), and Fabric 26.2 has its older build problem.
+its own. On Forge 26.x the plugin is there for BEI, as JEI has no build for it. The viewer drags are compile-checked only; none has been tried in a client. Forge 1.21.1 is built on GitHub only (ForgeGradle crashes on the development PC).
 
 ## Other mods' menus (menu rules)
 

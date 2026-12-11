@@ -66,6 +66,14 @@ final class NeoForgeScreenEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void onMouseRelease(ScreenEvent.MouseButtonReleased.Pre event) {
+        if (event.getScreen() instanceof AbstractContainerScreen<?> screen
+                && ScreenActions.mouseReleased(screen, event.getMouseX(), event.getMouseY(), event.getButton())) {
+            event.setCanceled(true);
+        }
+    }
+
     /** Tells the server the saved autofill setting on every join. */
     @SubscribeEvent
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {

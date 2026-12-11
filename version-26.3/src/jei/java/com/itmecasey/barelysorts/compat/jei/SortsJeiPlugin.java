@@ -5,6 +5,7 @@ import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -26,6 +27,19 @@ public class SortsJeiPlugin implements IModPlugin {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addGhostIngredientHandler((Class) AbstractContainerScreen.class, new Handler());
+        registration.addGuiContainerHandler((Class) AbstractContainerScreen.class, new PanelArea());
+    }
+
+    /** Keeps the viewer's item list off the open panel. */
+    private static final class PanelArea implements IGuiContainerHandler<AbstractContainerScreen<?>> {
+        @Override
+        public List<Rect2i> getGuiExtraAreas(AbstractContainerScreen<?> gui) {
+            int[] area = ScreenActions.voidTargetArea();
+            if (area == null || ScreenActions.voidTargetScreen() != gui) {
+                return List.of();
+            }
+            return List.of(new Rect2i(area[0], area[1], area[2], area[3]));
+        }
     }
 
     private static final class Handler implements IGhostIngredientHandler<AbstractContainerScreen<?>> {

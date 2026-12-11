@@ -1,11 +1,13 @@
 # Changelog
 
-## 2026.12.3 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Fabric 26.2 stays at 2026.11.6)
+## 2026.12.3 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3, including Fabric 26.2)
 
-- Void list: every inventory group has its own list of items that are deleted when they enter it, chosen like the locked slots. Open it from the new "Void" row in the group's settings. Add an item by clicking a slot that holds it, by clicking the panel with it on the cursor, or by dragging it out of BEI, JEI, REI or EMI; click a listed item to remove it.
+- Void list: every inventory group has its own list of items that are deleted when they enter it, chosen like the locked slots. Open it from the new "Void" row in the group's settings. Add an item by clicking a slot that holds it, by clicking the panel with it on the cursor, or by dragging it out of BEI, JEI, REI or EMI; click a listed item to remove it. The panel also has a search box over every item, and recipe viewers keep their item lists off it.
 - Your inventory's list stops items before they arrive: a listed item on the ground is deleted instead of picked up. Listed items that get in another way (shift-click, commands) are deleted on the next tick. Locked slots are left alone.
 - A container's list works while you have that container open. Items a hopper puts in while it is closed are not deleted.
 - Items match by item type; names and enchantments are not told apart. The lists are saved in `config/barelysorts-void.json`.
+- ModJS: `BarelySorts.onVoid` runs before an item is voided and can cancel it; `BarelySorts.voidList` reads a player's list.
+- Fabric 26.2 builds again.
 
 ## 2026.12.2 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Fabric 26.2 stays at 2026.11.6)
 

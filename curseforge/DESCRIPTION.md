@@ -12,11 +12,11 @@ BarelySorts adds two small buttons to each storage inventory. Press the sort but
 - **Rows or columns:** fill left to right then top to bottom, or top to bottom then left to right.
 - **Sort by** quantity, item name or mod name.
 - **Locks:** lock a whole group so sorting skips it, or lock single slots and keep a favorite item exactly where it is. Locked slots get a faint gold outline.
-- **Void list:** each inventory can have its own list of items to delete when they enter it. Items on your own list are deleted instead of picked up; a chest's list works while it is open. Add items from a slot or your cursor, or drag them from BEI, JEI, REI or EMI. Deleted items are gone for good.
+- **Void list:** each inventory can have its own list of items to delete when they enter it. Items on your own list are deleted instead of picked up; a chest's list works while it is open. Add items from a slot or your cursor, search for them, or drag them from BEI, JEI, REI or EMI. Deleted items are gone for good.
 - **Hotbar autofill:** when the last item in a hotbar slot is used up, the same item moves in from your main inventory. Tools can swap at 1 durability or only once they break.
 - **Mass delete:** hold a key (X by default) and click slots to mark them in red. Let go to see the list of stacks with counts, then confirm to empty them.
 - **Quick-move shortcuts:** Ctrl-click moves one item, Shift-Ctrl-click moves every item of that type, and holding Shift and the left mouse button while dragging over slots moves each stack you pass.
-- **ModJS scripting:** with ModJS installed, scripts can listen to sorts, quick moves, deletes and autofill, cancel them, read a player's sort mode and locks, and define their own categories and sort orders.
+- **ModJS scripting:** with ModJS installed, scripts can listen to sorts, quick moves, deletes, autofill and voiding, cancel them, read a player's sort mode, locks and void list, and define their own categories and sort orders.
 - **Server-safe:** sorting runs on the server, so it stays correct in multiplayer.
 - **Plays nicely with other mods:** Applied Energistics 2 screens are not touched. Items drag from BEI, JEI, REI or EMI onto the void list, and sorting only reacts when the mouse is over an inventory group.
 

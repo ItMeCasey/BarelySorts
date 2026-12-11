@@ -31,6 +31,7 @@ public final class SortScripts {
         final List<Consumer<QuickMoveEvent>> quickMove = new CopyOnWriteArrayList<>();
         final List<Consumer<DeleteEvent>> delete = new CopyOnWriteArrayList<>();
         final List<Consumer<AutofillEvent>> autofill = new CopyOnWriteArrayList<>();
+        final List<Consumer<VoidEvent>> voided = new CopyOnWriteArrayList<>();
         final Map<String, ToIntBiFunction<ItemView, ItemView>> orders = new ConcurrentHashMap<>();
         final Map<String, List<String>> categories = new LinkedHashMap<>();
         volatile String useOrder;
@@ -85,6 +86,10 @@ public final class SortScripts {
 
     public static void onAutofill(String owner, Consumer<AutofillEvent> handler) {
         of(owner).autofill.add(handler);
+    }
+
+    public static void onVoid(String owner, Consumer<VoidEvent> handler) {
+        of(owner).voided.add(handler);
     }
 
     public static void registerOrder(String owner, String name, ToIntBiFunction<ItemView, ItemView> comparator) {
@@ -163,11 +168,25 @@ public final class SortScripts {
         return !event.isCancelled();
     }
 
+    /** Returns true when no script cancelled it. */
+    public static boolean fireVoid(String name, UUID uuid, String group, ItemView item) {
+        VoidEvent event = new VoidEvent(name, uuid, group, item);
+        for (Registrations r : OWNERS.values()) {
+            run(r.voided, event, "void");
+        }
+        return !event.isCancelled();
+    }
+
+    /** Lets scripts find a player by name before that player has sorted anything. */
+    public static void know(String name, UUID uuid) {
+        NAMES.put(name.toLowerCase(Locale.ROOT), uuid);
+    }
+
     /** True when any script registered an event handler, so the mod can skip building events otherwise. */
     public static boolean anyHandlers() {
         for (Registrations r : OWNERS.values()) {
             if (!r.sort.isEmpty() || !r.sorted.isEmpty() || !r.quickMove.isEmpty() || !r.delete.isEmpty()
-                    || !r.autofill.isEmpty()) {
+                    || !r.autofill.isEmpty() || !r.voided.isEmpty()) {
                 return true;
             }
         }

@@ -7,6 +7,7 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.Bounds;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,6 +17,13 @@ public class SortsEmiPlugin implements EmiPlugin {
     @Override
     public void register(EmiRegistry registry) {
         registry.addGenericDragDropHandler(new Handler());
+        // Keeps EMI's item list off the open panel.
+        registry.addGenericExclusionArea((screen, consumer) -> {
+            int[] area = ScreenActions.voidTargetArea();
+            if (area != null && ScreenActions.voidTargetScreen() == screen) {
+                consumer.accept(new Bounds(area[0], area[1], area[2], area[3]));
+            }
+        });
     }
 
     private static final class Handler implements EmiDragDropHandler<Screen> {

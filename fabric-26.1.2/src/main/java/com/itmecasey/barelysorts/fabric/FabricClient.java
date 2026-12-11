@@ -44,6 +44,8 @@ public final class FabricClient implements ClientModInitializer {
             // The overlay is drawn by ContainerScreenMixin, before the game queues its tooltip.
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) ->
                     !ScreenActions.mouseButton(container, event.x(), event.y(), event.button()));
+            ScreenMouseEvents.allowMouseRelease(screen).register((s, event) ->
+                    !ScreenActions.mouseReleased(container, event.x(), event.y(), event.button()));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) ->
                     !ScreenActions.key(container, event.key(), m -> m.matches(event)));
         });

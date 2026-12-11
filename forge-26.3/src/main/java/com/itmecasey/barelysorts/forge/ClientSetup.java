@@ -54,6 +54,9 @@ final class ClientSetup {
         ScreenEvent.MouseButtonPressed.Pre.BUS.addListener((ScreenEvent.MouseButtonPressed.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.mouseButton(screen, e.getMouseX(), e.getMouseY(), e.getInfo().button()));
+        ScreenEvent.MouseButtonReleased.Pre.BUS.addListener((ScreenEvent.MouseButtonReleased.Pre e) ->
+                e.getScreen() instanceof AbstractContainerScreen<?> screen
+                        && ScreenActions.mouseReleased(screen, e.getMouseX(), e.getMouseY(), e.getButton()));
         ScreenEvent.KeyPressed.Pre.BUS.addListener((ScreenEvent.KeyPressed.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.key(screen, e.getInfo().key(), m -> m.matches(e.getInfo())));

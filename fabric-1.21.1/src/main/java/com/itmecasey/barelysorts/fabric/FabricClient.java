@@ -46,6 +46,8 @@ public final class FabricClient implements ClientModInitializer {
                     ScreenActions.render(container, new DrawImpl(graphics), mouseX, mouseY));
             ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
                     !ScreenActions.mouseButton(container, mouseX, mouseY, button));
+            ScreenMouseEvents.allowMouseRelease(screen).register((s, mouseX, mouseY, button) ->
+                    !ScreenActions.mouseReleased(container, mouseX, mouseY, button));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scancode, modifiers) ->
                     !ScreenActions.key(container, key, m -> m.matches(key, scancode)));
         });

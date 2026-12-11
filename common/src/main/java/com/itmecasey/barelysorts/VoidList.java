@@ -1,5 +1,6 @@
 package com.itmecasey.barelysorts;
 
+import com.itmecasey.barelysorts.script.SortScripts;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -48,6 +49,7 @@ public final class VoidList {
      */
     public static void receive(ServerPlayer player, int containerId, String group, String ids, String lockedSlots) {
         Set<String> parsed = VoidIds.parse(ids);
+        SortScripts.know(Sorter.playerName(player), player.getUUID());
         if (Sorter.GROUP_PLAYER.equals(group)) {
             if (parsed.isEmpty()) {
                 PLAYER.remove(player.getUUID());
@@ -70,7 +72,8 @@ public final class VoidList {
      */
     public static boolean capture(ServerPlayer player, ItemEntity entity) {
         Set<String> own = PLAYER.get(player.getUUID());
-        if (own == null || entity.isRemoved() || entity.getItem().isEmpty() || !own.contains(idOf(entity.getItem()))) {
+        if (own == null || entity.isRemoved() || entity.getItem().isEmpty() || !own.contains(idOf(entity.getItem()))
+                || !allowed(player, Sorter.GROUP_PLAYER, entity.getItem())) {
             return false;
         }
         entity.discard();
@@ -103,7 +106,8 @@ public final class VoidList {
             Inventory inventory = player.getInventory();
             for (int slot = 0; slot <= MAIN_END; slot++) {
                 ItemStack stack = inventory.getItem(slot);
-                if (!stack.isEmpty() && !lockedPlayerSlots.contains(slot) && own.contains(idOf(stack))) {
+                if (!stack.isEmpty() && !lockedPlayerSlots.contains(slot) && own.contains(idOf(stack))
+                        && allowed(player, Sorter.GROUP_PLAYER, stack)) {
                     inventory.setItem(slot, ItemStack.EMPTY);
                     if (slot < HOTBAR_SIZE) {
                         emptiedHotbar.add(slot);
@@ -121,7 +125,8 @@ public final class VoidList {
                 for (Slot slot : Sorter.groupSlots(menu, player, Sorter.GROUP_CONTAINER)) {
                     ItemStack stack = slot.getItem();
                     if (!stack.isEmpty() && !container.locked().contains(slot.index)
-                            && container.ids().contains(idOf(stack))) {
+                            && container.ids().contains(idOf(stack))
+                            && allowed(player, Sorter.GROUP_CONTAINER, stack)) {
                         slot.set(ItemStack.EMPTY);
                         changed = true;
                     }
@@ -132,6 +137,21 @@ public final class VoidList {
             }
         }
         return emptiedHotbar;
+    }
+
+    /** The ids on a player's list for a group, for scripts. */
+    public static String[] ids(UUID player, String group) {
+        Set<String> ids = PLAYER.get(player);
+        if (Sorter.GROUP_CONTAINER.equals(group)) {
+            ContainerList container = CONTAINER.get(player);
+            ids = container == null ? null : container.ids();
+        }
+        return ids == null ? new String[0] : ids.toArray(String[]::new);
+    }
+
+    /** Asks scripts whether this item may be voided. */
+    private static boolean allowed(ServerPlayer player, String group, ItemStack stack) {
+        return SortScripts.fireVoid(Sorter.playerName(player), player.getUUID(), group, Sorter.view(stack));
     }
 
     public static void forget(UUID player) {

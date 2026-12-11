@@ -11,7 +11,7 @@ import java.util.function.ToIntBiFunction;
  * server scripts only. Players are named by name or UUID text; unknown players give {@code null}.
  *
  * <p>Events: {@code onSort} (before, cancellable, can change {@code method} and {@code key}), {@code onSorted},
- * {@code onQuickMove}, {@code onDelete} and {@code onAutofill} (before, cancellable). Reads: {@code sortMode},
+ * {@code onQuickMove}, {@code onDelete}, {@code onAutofill} and {@code onVoid} (before, cancellable). Reads: {@code voidList}, {@code sortMode},
  * {@code lockedSlots}, {@code toolSwap}. Content: {@code registerSortOrder}, {@code useSortOrder}, {@code category},
  * {@code categoryOrder}. Menus: {@code menuButtons}, {@code hideMenuButtons}.
  */
@@ -45,7 +45,20 @@ public final class ScriptApi {
         SortScripts.onAutofill(owner, handler);
     }
 
+    public void onVoid(Consumer<VoidEvent> handler) {
+        SortScripts.onVoid(owner, handler);
+    }
+
     // ---- reading a player's state ----
+
+    /**
+     * The item ids on a player's void list for this group ({@code player}, or {@code container} for the container
+     * they have open), or an empty list. Needs the player to be online.
+     */
+    public String[] voidList(String player, String group) {
+        UUID id = SortScripts.find(player);
+        return id == null ? new String[0] : com.itmecasey.barelysorts.VoidList.ids(id, group);
+    }
 
     /**
      * The sort mode a player's client last asked for in this group ({@code player} or {@code container}), as

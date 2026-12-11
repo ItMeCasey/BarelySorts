@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.Set;
@@ -102,6 +103,15 @@ public final class ScreenActions {
     private static String lastContainerVoid;
     private static AbstractContainerScreen<?> lastVoidSyncScreen;
     private static Map<String, Item> itemsById;
+    /** The panel's search box: typed text, and whether keys go to it. */
+    private static String voidSearch = "";
+    private static boolean voidSearching;
+    private static String voidResultsFor;
+    private static List<String> voidResults = List.of();
+    /** Set when a press was used by the panel, so its release does not reach the screen and drop the carried item. */
+    private static boolean swallowRelease;
+    private static final int VOID_GRID_TOP = 34;
+    private static final int MAX_SEARCH = 24;
 
     private ScreenActions() {
     }
@@ -147,6 +157,9 @@ public final class ScreenActions {
     /** Returns true when the click was used, so the loader can cancel it. */
     public static boolean mouseButton(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
         noteHotbarClick(screen, mouseX, mouseY);
+        if (button == LEFT_BUTTON) {
+            swallowRelease = false;
+        }
         if (confirmScreen == screen) {
             if (button == LEFT_BUTTON) {
                 int left = confirmLeft(screen);
@@ -161,8 +174,12 @@ public final class ScreenActions {
             // The dialog is modal: clicks outside it do nothing until it is answered.
             return true;
         }
-        if (voidScreen == screen && button == LEFT_BUTTON && voidMouse(screen, mouseX, mouseY)) {
-            return true;
+        if (voidScreen == screen && button == LEFT_BUTTON) {
+            voidSearching = false;
+            if (voidMouse(screen, mouseX, mouseY)) {
+                swallowRelease = true;
+                return true;
+            }
         }
         if (popupScreen == screen && button == LEFT_BUTTON) {
             for (Group group : Group.of(screen)) {
@@ -242,11 +259,23 @@ public final class ScreenActions {
         return false;
     }
 
+    /** Returns true when the release belongs to a click the void panel used, so the loader can cancel it. */
+    public static boolean mouseReleased(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
+        if (button != LEFT_BUTTON || !swallowRelease) {
+            return false;
+        }
+        swallowRelease = false;
+        return true;
+    }
+
     /**
      * Escape closes the delete dialog, the popup, or slot selection. R sorts the group under the mouse; away from a
      * group it does nothing, so the recipe book key keeps working. Returns true when the key was used.
      */
     public static boolean key(AbstractContainerScreen<?> screen, int keyCode, Predicate<KeyMapping> sortKeyMatches) {
+        if (voidScreen == screen && voidSearching && searchKey(keyCode)) {
+            return true;
+        }
         if (keyCode == InputConstants.KEY_ESCAPE) {
             if (confirmScreen == screen) {
                 closeConfirm();
@@ -294,7 +323,8 @@ public final class ScreenActions {
 
     /** Starts a new mark when X goes down, and opens the confirmation when it comes back up. */
     private static void updateMarking(AbstractContainerScreen<?> screen) {
-        boolean xDown = isXDown();
+        // Typing in the void panel's search box must not start marking.
+        boolean xDown = isXDown() && !(voidScreen == screen && voidSearching);
         if (xDown && !xWasDown) {
             marked.clear();
             markScreen = screen;
@@ -736,31 +766,83 @@ public final class ScreenActions {
         voidScreen = screen;
         voidKey = group.settingsKey();
         voidPage = 0;
+        voidSearch = "";
+        voidSearching = false;
     }
 
     private static void closeVoid() {
         voidScreen = null;
         voidKey = null;
+        voidSearching = false;
     }
 
     private static List<String> voidItems() {
         return VoidLists.get(voidKey);
     }
 
+    /** What the grid shows: the search results while there is search text, otherwise the list itself. */
+    private static List<String> voidEntries() {
+        return voidSearch.isEmpty() ? voidItems() : searchResults();
+    }
+
+    /** Every item whose name or id holds the search text. */
+    private static List<String> searchResults() {
+        if (!voidSearch.equals(voidResultsFor)) {
+            List<String> found = new ArrayList<>();
+            for (Item item : BuiltInRegistries.ITEM) {
+                String id = BuiltInRegistries.ITEM.getKey(item).toString();
+                ItemStack stack = new ItemStack(item);
+                if (!stack.isEmpty() && (id.contains(voidSearch)
+                        || stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(voidSearch))) {
+                    found.add(id);
+                }
+            }
+            voidResultsFor = voidSearch;
+            voidResults = found;
+        }
+        return voidResults;
+    }
+
+    /** A key typed into the search box. Escape leaves the box; every other key stays in it. */
+    private static boolean searchKey(int keyCode) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
+            voidSearching = false;
+            return true;
+        }
+        String typed = null;
+        if (keyCode >= InputConstants.KEY_A && keyCode <= InputConstants.KEY_Z) {
+            typed = String.valueOf((char) ('a' + keyCode - InputConstants.KEY_A));
+        } else if (keyCode >= InputConstants.KEY_0 && keyCode <= InputConstants.KEY_9) {
+            typed = String.valueOf((char) ('0' + keyCode - InputConstants.KEY_0));
+        } else if (keyCode == InputConstants.KEY_SPACE) {
+            typed = " ";
+        }
+        if (keyCode == InputConstants.KEY_BACKSPACE && !voidSearch.isEmpty()) {
+            voidSearch = voidSearch.substring(0, voidSearch.length() - 1);
+            voidPage = 0;
+        } else if (typed != null && voidSearch.length() < MAX_SEARCH) {
+            voidSearch += typed;
+            voidPage = 0;
+        }
+        return true;
+    }
+
     private static int voidPages() {
-        return voidItems().size() / VOID_PAGE_SIZE + 1;
+        // The list has one extra cell, where items are dropped; search results do not.
+        int cells = voidEntries().size() + (voidSearch.isEmpty() ? 1 : 0);
+        return Math.max(1, (cells + VOID_PAGE_SIZE - 1) / VOID_PAGE_SIZE);
     }
 
     private static List<String> voidPageItems() {
-        List<String> all = voidItems();
+        List<String> all = voidEntries();
         voidPage = Math.max(0, Math.min(voidPage, voidPages() - 1));
         int from = voidPage * VOID_PAGE_SIZE;
         return all.subList(Math.min(from, all.size()), Math.min(all.size(), from + VOID_PAGE_SIZE));
     }
 
-    /** Whether the page shows the empty cell after the last item, which is where items are dropped. */
+    /** Whether the page shows the empty cell after the last listed item, which is where items are dropped. */
     private static boolean voidDropCell() {
-        return voidPage == voidPages() - 1 && voidItems().size() < VoidIds.MAX_IDS;
+        return voidSearch.isEmpty() && voidPage == voidPages() - 1 && voidItems().size() < VoidIds.MAX_IDS;
     }
 
     private static int voidRows() {
@@ -769,7 +851,7 @@ public final class ScreenActions {
     }
 
     private static int voidHeight() {
-        return 20 + voidRows() * 18 + 30;
+        return VOID_GRID_TOP + voidRows() * 18 + 30;
     }
 
     /** Beside the inventory when there is room, so the slots stay in view to click; centered otherwise. */
@@ -873,6 +955,10 @@ public final class ScreenActions {
                 return true;
             }
         }
+        if (inside(mouseX, mouseY, left + 8, top + 18, DIALOG_WIDTH - 16, 12)) {
+            voidSearching = true;
+            return true;
+        }
         int buttonY = top + height - 22;
         if (inside(mouseX, mouseY, left + 12, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT)) {
             VoidLists.clear(voidKey);
@@ -888,9 +974,14 @@ public final class ScreenActions {
         }
         List<String> shown = voidPageItems();
         for (int i = 0; i < shown.size(); i++) {
-            if (inside(mouseX, mouseY, left + 8 + (i % DIALOG_COLUMNS) * 18, top + 20 + (i / DIALOG_COLUMNS) * 18,
-                    16, 16)) {
-                removeVoid(shown.get(i));
+            if (inside(mouseX, mouseY, left + 8 + (i % DIALOG_COLUMNS) * 18,
+                    top + VOID_GRID_TOP + (i / DIALOG_COLUMNS) * 18, 16, 16)) {
+                // A search result is added (or taken off again); a listed item is removed.
+                if (voidSearch.isEmpty() || VoidLists.contains(voidKey, shown.get(i))) {
+                    removeVoid(shown.get(i));
+                } else {
+                    addVoid(shown.get(i));
+                }
                 return true;
             }
         }
@@ -918,10 +1009,18 @@ public final class ScreenActions {
             drawArrow(g, left + 6, top + 4, "<", mouseX, mouseY);
             drawArrow(g, left + DIALOG_WIDTH - 20, top + 4, ">", mouseX, mouseY);
         }
+        int boxY = top + 18;
+        g.fill(left + 7, boxY - 1, left + DIALOG_WIDTH - 7, boxY + 13, voidSearching ? GOLD : FRAME);
+        g.fill(left + 8, boxY, left + DIALOG_WIDTH - 8, boxY + 12, FACE);
+        String boxText = voidSearch.isEmpty() && !voidSearching ? "Search" : voidSearch + (voidSearching ? "_" : "");
+        g.text(small(boxText), left + 12, boxY + ROW_TEXT_OFFSET, voidSearch.isEmpty() ? LOCKED_FAINT : TEXT);
         for (int i = 0; i < shown.size(); i++) {
             int x = left + 8 + (i % DIALOG_COLUMNS) * 18;
-            int y = top + 20 + (i / DIALOG_COLUMNS) * 18;
+            int y = top + VOID_GRID_TOP + (i / DIALOG_COLUMNS) * 18;
             ItemStack stack = stackOf(shown.get(i));
+            if (!voidSearch.isEmpty() && VoidLists.contains(voidKey, shown.get(i))) {
+                g.fill(x - 1, y - 1, x + 17, y + 17, RED_TINT);
+            }
             if (stack.isEmpty()) {
                 // An item from a mod that is not installed: it stays listed, drawn as a red square.
                 g.fill(x, y, x + 16, y + 16, RED_TINT);
@@ -936,7 +1035,7 @@ public final class ScreenActions {
         if (voidDropCell()) {
             int i = shown.size();
             int x = left + 8 + (i % DIALOG_COLUMNS) * 18;
-            int y = top + 20 + (i / DIALOG_COLUMNS) * 18;
+            int y = top + VOID_GRID_TOP + (i / DIALOG_COLUMNS) * 18;
             g.fill(x - 1, y - 1, x + 17, y, GOLD);
             g.fill(x - 1, y + 16, x + 17, y + 17, GOLD);
             g.fill(x - 1, y, x, y + 16, GOLD);

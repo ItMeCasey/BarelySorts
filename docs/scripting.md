@@ -15,6 +15,7 @@ Every event runs on the server thread. Events marked cancellable have `cancel()`
 | `onQuickMove(fn)` | before a Ctrl-click or Shift-click quick move, cancellable | `player`, `uuid`, `mode` (`stack`, `one`, `type`), `slot`, `item` |
 | `onDelete(fn)` | before marked stacks are deleted, cancellable | `player`, `uuid`, `items` |
 | `onAutofill(fn)` | before the hotbar refills a slot or swaps a worn tool, cancellable | `player`, `uuid`, `hotbarSlot`, `fromSlot`, `item`, `reason` (`refill` or `swap`) |
+| `onVoid(fn)` | before an item on a void list is deleted, cancellable (a cancelled item is kept, and asked about again while it stays there) | `player`, `uuid`, `group` (`player` or `container`), `item` |
 
 `method` is `ROWS` or `COLUMNS`; `key` is `QUANTITY`, `NAME` or `MOD`. An `item` has `id`, `namespace`, `name` and `count`.
 
@@ -25,6 +26,7 @@ Every event runs on the server thread. Events marked cancellable have `cancel()`
 | `sortMode(player, group)` | `{method, key}` the player's client last asked for in that group, or `null` before their first sort |
 | `lockedSlots(player, group)` | the slot ids that were locked at that sort (player slots use inventory index 0 to 35, container slots use the menu index) |
 | `toolSwap(player)` | whether the player has tool swap at 1 durability on |
+| `voidList(player, group)` | the item ids on the player's void list for `player`, or for the open `container` |
 
 ## Content
 
