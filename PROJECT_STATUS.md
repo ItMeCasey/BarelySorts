@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-11
-Summary: 2026.12.3 (void list) passed the game checks on 13 of 14 builds; Fabric 26.3 is held back.
+Summary: 2026.12.3 (void list) is released as beta on every build except Fabric 26.3, which stays at 2026.12.2.
 Spend: none
 
 ## Foundation
@@ -55,7 +55,9 @@ Spend: none
 - [~] Forge 1.21.1: builds on GitHub; ForgeGradle's recompile step crashes on this PC only (w:1)
 - [x] Void list checked by the client tour (BS_TOUR_PART=void) on 13 builds; viewer drags on NeoForge (w:3)
 - [ ] Fabric 26.3: the dev client crashes in native code while loading (3 of 3 tries); it stays at 2026.12.2 (w:2)
-- [ ] Release 2026.12.3 and update the wiki (w:2)
+- [x] Release 2026.12.3 (v2026.12.3 GitHub pre-release; five jars uploaded to CurseForge as beta, file ids 10218483 to 10218488, 2026-12-11) (w:1)
+- [~] CurseForge review of the 2026.12.3 files (not yet listed on 2026-12-11) (w:1)
+- [x] Wiki deployed with the Void list page (w:1)
 
 ## Testing and release
 - [x] Unit tests for the shared logic (w:2)
