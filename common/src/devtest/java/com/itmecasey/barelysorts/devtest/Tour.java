@@ -114,6 +114,10 @@ public final class Tour {
             extras(server, pos);
             return;
         }
+        if ("void".equals(System.getenv("BS_TOUR_PART"))) {
+            voidTour(server, pos);
+            return;
+        }
         if ("rules".equals(System.getenv("BS_TOUR_PART"))) {
             rules(server, pos);
             return;
@@ -525,6 +529,371 @@ public final class Tour {
             throw new IllegalStateException(e);
         }
         throw new IllegalStateException("no container click method");
+    }
+
+    // ---- Void list. Run alone with BS_TOUR_PART=void ----
+
+    private static int failures;
+
+    private static void check(String what, boolean ok) {
+        failures += ok ? 0 : 1;
+        log("CHECK " + (ok ? "PASS " : "FAIL ") + what);
+    }
+
+    private static void voidTour(MinecraftServer server, int[] pos) throws Exception {
+        String at = pos[0] + " " + pos[1] + " " + pos[2];
+        command("item replace entity @p container.9 with minecraft:cobblestone 7");
+        command("item replace entity @p container.11 with minecraft:cobblestone 12");
+        command("item replace entity @p container.12 with minecraft:diamond 3");
+        command("item replace entity @p container.13 with minecraft:apple 5");
+        Thread.sleep(800);
+        onClient(() -> setScreen(new InventoryScreen(mc.player)));
+        Thread.sleep(2500);
+
+        // Lock slot 9, which holds cobblestone: voiding must leave it alone.
+        openPopupRow("player", 2);
+        clickSlot(9);
+        clickMenuButton("player");
+        Thread.sleep(500);
+
+        openVoidPanel("player");
+        shot("void_panel_empty");
+        clickSlot(11);
+        Thread.sleep(800);
+        check("clicking a slot lists its item", listed("player", "cobblestone"));
+        check("listed stack removed from the inventory", count(server, 11) == 0);
+        check("locked slot keeps its stack", count(server, 9) == 7);
+        shot("void_panel_one");
+
+        // Carrying a stack onto the panel adds it and must not throw it away.
+        closePanel();
+        clickSlot(13);
+        Thread.sleep(500);
+        check("apple stack on the cursor", !screen().getMenu().getCarried().isEmpty());
+        openVoidPanel("player");
+        int[] area = panel();
+        clickGui(area[0] + area[2] - 20, area[1] + area[3] - 34, LEFT);
+        Thread.sleep(800);
+        check("clicking the panel with a carried item lists it", listed("player", "apple"));
+        check("carried item stays on the cursor", !screen().getMenu().getCarried().isEmpty());
+        check("nothing was thrown out of the inventory", itemsOnGround(server) == 0);
+        closePanel();
+        clickSlot(13);
+        Thread.sleep(500);
+
+        // Search: type a name, click the first result.
+        openVoidPanel("player");
+        area = panel();
+        clickGui(area[0] + 40, area[1] + 23, LEFT);
+        for (int key : new int[] {InputConstants.KEY_E, InputConstants.KEY_M, InputConstants.KEY_E,
+                InputConstants.KEY_R}) {
+            pressKey(key);
+        }
+        Thread.sleep(600);
+        check("typing e does not close the inventory", currentScreen() instanceof AbstractContainerScreen<?>);
+        shot("void_search");
+        area = panel();
+        clickGui(area[0] + 16, area[1] + field("VOID_GRID_TOP") + 8, LEFT);
+        Thread.sleep(600);
+        check("clicking a search result lists it",
+                com.itmecasey.barelysorts.client.VoidLists.get("player").stream().anyMatch(i -> i.contains("emer")));
+        for (int i = 0; i < 4; i++) {
+            pressKey(InputConstants.KEY_BACKSPACE);
+        }
+        pressKey(InputConstants.KEY_1);
+        pressKey(InputConstants.KEY_3);
+        check("digits can be typed", "13".equals(flag("voidSearch")));
+        pressKey(InputConstants.KEY_BACKSPACE);
+        pressKey(InputConstants.KEY_BACKSPACE);
+        pressKey(InputConstants.KEY_ESCAPE);
+        Thread.sleep(500);
+        shot("void_panel_three");
+
+        if (System.getenv("BS_TOUR_VIEWER") != null) {
+            viewerDrag(System.getenv("BS_TOUR_VIEWER"));
+        }
+        closePanel();
+        onClient(() -> setScreen(null));
+        Thread.sleep(500);
+
+        // On the ground: listed items never arrive, others do.
+        command("clear @p minecraft:dirt");
+        drop(server, "cobblestone", 5);
+        drop(server, "dirt", 4);
+        Thread.sleep(2500);
+        dump(server, "after dropping cobblestone (listed) and dirt");
+        check("listed ground item is not picked up", total(server, "cobblestone") == 7);
+        check("unlisted ground item is picked up", total(server, "dirt") == 4);
+        check("listed ground item is deleted", itemsOnGround(server) == 0);
+
+        // A chest's list works while it is open, and not while it is closed.
+        command("setblock " + at + " minecraft:chest");
+        command("item replace block " + at + " container.0 with minecraft:diamond 3");
+        command("item replace block " + at + " container.1 with minecraft:coal 2");
+        openChest(server, pos);
+        openVoidPanel("container");
+        clickChestSlot(0);
+        Thread.sleep(800);
+        check("chest list takes the clicked item", chestCount(server, pos, "diamond") == 0);
+        check("chest keeps unlisted items", chestCount(server, pos, "coal") == 2);
+        command("item replace block " + at + " container.4 with minecraft:diamond 9");
+        Thread.sleep(800);
+        check("item put into the open chest is deleted", chestCount(server, pos, "diamond") == 0);
+        check("chest list does not touch the player inventory", total(server, "diamond") == 3);
+        shot("void_chest");
+        closePanel();
+        onClient(() -> setScreen(null));
+        onServer(server, () -> server.getPlayerList().getPlayers().get(0).closeContainer());
+        Thread.sleep(800);
+        command("item replace block " + at + " container.5 with minecraft:diamond 6");
+        Thread.sleep(800);
+        check("closed chest keeps the item", chestCount(server, pos, "diamond") == 6);
+        log("VOID CHECKS failures=" + failures);
+    }
+
+    /** Drags items from the viewer's list (right of the inventory) onto the panel until one lands on the list. */
+    private static void viewerDrag(String viewer) throws Exception {
+        openVoidPanel("player");
+        Thread.sleep(1500);
+        shot("void_viewer_" + viewer);
+        int before = com.itmecasey.barelysorts.client.VoidLists.get("player").size();
+        int[] area = panel();
+        if ("bei".equals(viewer)) {
+            // BEI follows the real mouse button while dragging, so ask it for this screen's drop targets directly.
+            Class<?> hooks = Class.forName("com.itmecasey.bei.compat.JeiHooks");
+            onClient(() -> {
+                try {
+                    var stack = new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT);
+                    List<?> targets = (List<?>) hooks.getMethod("ghostTargets", Object.class, ItemStack.class)
+                            .invoke(null, screen(), stack);
+                    log("BEI drop targets: " + targets.size());
+                    for (Object target : targets) {
+                        Method accept = target.getClass().getMethod("accept");
+                        accept.setAccessible(true);
+                        @SuppressWarnings("unchecked")
+                        Consumer<ItemStack> consumer = (Consumer<ItemStack>) accept.invoke(target);
+                        consumer.accept(stack);
+                    }
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        } else {
+            int width = mc.getWindow().getGuiScaledWidth();
+            int toX = area[0] + area[2] / 2;
+            int toY = area[1] + 40;
+            search:
+            for (int y = 30; y < 140; y += 18) {
+                for (int x = width - 14; x > width - 90; x -= 18) {
+                    drag(x, y, toX, toY);
+                    if (com.itmecasey.barelysorts.client.VoidLists.get("player").size() > before) {
+                        break search;
+                    }
+                    if (!(currentScreen() instanceof AbstractContainerScreen<?>)) {
+                        pressKey(InputConstants.KEY_ESCAPE);
+                        Thread.sleep(500);
+                    }
+                }
+            }
+        }
+        Thread.sleep(600);
+        List<String> after = com.itmecasey.barelysorts.client.VoidLists.get("player");
+        check("an item from " + viewer + " lands on the void list " + after, after.size() > before);
+        shot("void_viewer_" + viewer + "_dropped");
+    }
+
+    private static Object flag(String name) {
+        try {
+            var f = ScreenActions.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void drag(int fromX, int fromY, int toX, int toY) throws Exception {
+        var window = mc.getWindow();
+        double sx = window.getScreenWidth() / (double) window.getGuiScaledWidth();
+        double sy = window.getScreenHeight() / (double) window.getGuiScaledHeight();
+        long handle = Compat.windowHandle();
+        onClient(() -> invokeMouse("onMove", handle, fromX * sx, fromY * sy));
+        Thread.sleep(80);
+        onClient(() -> invokeMouse("onPress", handle, LEFT, 1));
+        for (int i = 1; i <= 6; i++) {
+            int step = i;
+            Thread.sleep(60);
+            onClient(() -> invokeMouse("onMove", handle, (fromX + (toX - fromX) * step / 6.0) * sx,
+                    (fromY + (toY - fromY) * step / 6.0) * sy));
+        }
+        Thread.sleep(150);
+        onClient(() -> invokeMouse("onPress", handle, LEFT, 0));
+        Thread.sleep(200);
+    }
+
+    private static void pressKey(int key) throws Exception {
+        long handle = Compat.windowHandle();
+        onClient(() -> invokeKey(handle, key, 1));
+        Thread.sleep(60);
+        onClient(() -> invokeKey(handle, key, 0));
+        Thread.sleep(60);
+    }
+
+    private static void invokeKey(long handle, int key, int action) {
+        try {
+            Object handler = mc.keyboardHandler;
+            for (Method m : handler.getClass().getDeclaredMethods()) {
+                Class<?>[] p = m.getParameterTypes();
+                if (!m.getName().equals("keyPress") || p.length < 3 || p[0] != long.class) {
+                    continue;
+                }
+                m.setAccessible(true);
+                if (p.length == 5) {
+                    m.invoke(handler, handle, key, 0, action, 0);
+                } else {
+                    Constructor<?> c = p[2].getDeclaredConstructors()[0];
+                    Object[] args = new Object[c.getParameterCount()];
+                    args[0] = key;
+                    for (int i = 1; i < args.length; i++) {
+                        args[i] = 0;
+                    }
+                    m.invoke(handler, handle, action, c.newInstance(args));
+                }
+                return;
+            }
+            throw new IllegalStateException("no key method");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void clickMenuButton(String name) throws Exception {
+        clickGui(group(name).menuButtonX() + 4, group(name).menuButtonY() + 4, LEFT);
+        Thread.sleep(500);
+    }
+
+    /** Opens a group's settings popup and clicks a row; a negative row counts from the end. */
+    private static void openPopupRow(String name, int row) throws Exception {
+        clickMenuButton(name);
+        Group group = group(name);
+        int[] box = new int[3];
+        onClient(() -> {
+            box[0] = call("popupLeft", group);
+            box[1] = call("popupTop", group);
+            box[2] = call("rowCount", group);
+        });
+        int height = field("ROW_HEIGHT");
+        int index = row < 0 ? box[2] + row : row;
+        clickGui(box[0] + 6, box[1] + 2 + index * height + height / 2, LEFT);
+        Thread.sleep(600);
+    }
+
+    private static void openVoidPanel(String name) throws Exception {
+        if (ScreenActions.voidTargetScreen() == null) {
+            openPopupRow(name, -1);
+        }
+        check("void panel open for " + name, ScreenActions.voidTargetArea() != null);
+    }
+
+    private static int[] panel() throws Exception {
+        int[][] box = new int[1][];
+        onClient(() -> box[0] = ScreenActions.voidTargetArea());
+        return box[0];
+    }
+
+    private static void closePanel() throws Exception {
+        if (ScreenActions.voidTargetScreen() != null) {
+            pressKey(InputConstants.KEY_ESCAPE);
+            Thread.sleep(400);
+        }
+    }
+
+    private static void clickSlot(int inventoryIndex) throws Exception {
+        for (net.minecraft.world.inventory.Slot slot : screen().getMenu().slots) {
+            if (slot.container == mc.player.getInventory() && slot.getContainerSlot() == inventoryIndex) {
+                clickGui(Platform.guiOrigin().left(screen()) + slot.x + 8,
+                        Platform.guiOrigin().top(screen()) + slot.y + 8, LEFT);
+                return;
+            }
+        }
+        throw new IllegalStateException("no slot for inventory index " + inventoryIndex);
+    }
+
+    private static void clickChestSlot(int index) throws Exception {
+        net.minecraft.world.inventory.Slot slot = screen().getMenu().slots.get(index);
+        clickGui(Platform.guiOrigin().left(screen()) + slot.x + 8, Platform.guiOrigin().top(screen()) + slot.y + 8, LEFT);
+    }
+
+    private static void openChest(MinecraftServer server, int[] pos) throws Exception {
+        onServer(server, () -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            p.openMenu((MenuProvider) ((ServerLevel) p.level()).getBlockEntity(new BlockPos(pos[0], pos[1], pos[2])));
+        });
+        Thread.sleep(2000);
+    }
+
+    private static boolean listed(String key, String item) {
+        return com.itmecasey.barelysorts.client.VoidLists.contains(key, "minecraft:" + item);
+    }
+
+    private static int count(MinecraftServer server, int slot) throws Exception {
+        int[] out = new int[1];
+        onServer(server, () -> out[0] = server.getPlayerList().getPlayers().get(0).getInventory().getItem(slot).getCount());
+        return out[0];
+    }
+
+    private static int total(MinecraftServer server, String item) throws Exception {
+        int[] out = new int[1];
+        onServer(server, () -> {
+            var inventory = server.getPlayerList().getPlayers().get(0).getInventory();
+            for (int i = 0; i < 36; i++) {
+                ItemStack s = inventory.getItem(i);
+                if (!s.isEmpty() && BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(item)) {
+                    out[0] += s.getCount();
+                }
+            }
+        });
+        return out[0];
+    }
+
+    private static int chestCount(MinecraftServer server, int[] pos, String item) throws Exception {
+        int[] out = new int[1];
+        onServer(server, () -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            var c = (net.minecraft.world.Container) ((ServerLevel) p.level()).getBlockEntity(new BlockPos(pos[0], pos[1], pos[2]));
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack s = c.getItem(i);
+                if (!s.isEmpty() && BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(item)) {
+                    out[0] += s.getCount();
+                }
+            }
+        });
+        return out[0];
+    }
+
+    private static void drop(MinecraftServer server, String item, int count) throws Exception {
+        onServer(server, () -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            for (var entry : new net.minecraft.world.item.Item[] {net.minecraft.world.item.Items.COBBLESTONE,
+                    net.minecraft.world.item.Items.DIRT}) {
+                if (BuiltInRegistries.ITEM.getKey(entry).getPath().equals(item)) {
+                    var entity = new net.minecraft.world.entity.item.ItemEntity((ServerLevel) p.level(), p.getX(),
+                            p.getY(), p.getZ(), new ItemStack(entry, count));
+                    entity.setNoPickUpDelay();
+                    p.level().addFreshEntity(entity);
+                }
+            }
+        });
+    }
+
+    private static int itemsOnGround(MinecraftServer server) throws Exception {
+        int[] out = new int[1];
+        onServer(server, () -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+            out[0] = p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    p.getBoundingBox().inflate(16)).size();
+        });
+        return out[0];
     }
 
     // ---- Helpers ----

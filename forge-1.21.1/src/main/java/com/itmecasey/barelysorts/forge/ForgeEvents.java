@@ -69,7 +69,7 @@ public final class ForgeEvents {
             }
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
         public static void onMouse(ScreenEvent.MouseButtonPressed.Pre event) {
             if (event.getScreen() instanceof AbstractContainerScreen<?> screen
                     && ScreenActions.mouseButton(screen, event.getMouseX(), event.getMouseY(), event.getButton())) {
@@ -77,7 +77,7 @@ public final class ForgeEvents {
             }
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
         public static void onMouseRelease(ScreenEvent.MouseButtonReleased.Pre event) {
             if (event.getScreen() instanceof AbstractContainerScreen<?> screen
                     && ScreenActions.mouseReleased(screen, event.getMouseX(), event.getMouseY(), event.getButton())) {
@@ -91,7 +91,7 @@ public final class ForgeEvents {
             AutofillSync.sendSaved();
         }
 
-        @SubscribeEvent
+        @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
         public static void onKey(ScreenEvent.KeyPressed.Pre event) {
             if (event.getScreen() instanceof AbstractContainerScreen<?> screen
                     && ScreenActions.key(screen, event.getKeyCode(), m -> m.matches(event.getKeyCode(), event.getScanCode()))) {

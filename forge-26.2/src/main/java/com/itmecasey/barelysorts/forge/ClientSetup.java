@@ -51,13 +51,13 @@ final class ClientSetup {
             ScreenActions.render(screen, draw, e.getMouseX(), e.getMouseY());
             draw.pop();
         });
-        ScreenEvent.MouseButtonPressed.Pre.BUS.addListener((ScreenEvent.MouseButtonPressed.Pre e) ->
+        ScreenEvent.MouseButtonPressed.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.MouseButtonPressed.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.mouseButton(screen, e.getMouseX(), e.getMouseY(), e.getInfo().button()));
-        ScreenEvent.MouseButtonReleased.Pre.BUS.addListener((ScreenEvent.MouseButtonReleased.Pre e) ->
+        ScreenEvent.MouseButtonReleased.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.MouseButtonReleased.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.mouseReleased(screen, e.getMouseX(), e.getMouseY(), e.getButton()));
-        ScreenEvent.KeyPressed.Pre.BUS.addListener((ScreenEvent.KeyPressed.Pre e) ->
+        ScreenEvent.KeyPressed.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.KeyPressed.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.key(screen, e.getKeyCode(), m -> m.matches(
                                 new net.minecraft.client.input.KeyEvent(e.getKeyCode(), e.getScanCode(), 0))));

@@ -98,7 +98,7 @@ public final class ScreenActions {
     private static String voidKey;
     private static int voidPage;
     private static final int VOID_PAGE_ROWS = 5;
-    private static final int VOID_PAGE_SIZE = VOID_PAGE_ROWS * DIALOG_COLUMNS;
+    private static final int VOID_MIN_COLUMNS = 5;
     /** The container void list last sent to the server, so it is sent again only when it changes. */
     private static String lastContainerVoid;
     private static AbstractContainerScreen<?> lastVoidSyncScreen;
@@ -507,10 +507,15 @@ public final class ScreenActions {
 
     private static void drawButton(Draw g, Font font, int x, int y, String label, int color,
                                    double mouseX, double mouseY) {
-        boolean hover = inside(mouseX, mouseY, x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
-        g.fill(x - 1, y - 1, x + BUTTON_WIDTH + 1, y + BUTTON_HEIGHT + 1, color);
-        g.fill(x, y, x + BUTTON_WIDTH, y + BUTTON_HEIGHT, hover ? HOVER_FACE : FACE);
-        g.centeredText(small(label), x + BUTTON_WIDTH / 2, y + 3, color);
+        drawButton(g, font, x, y, BUTTON_WIDTH, label, color, mouseX, mouseY);
+    }
+
+    private static void drawButton(Draw g, Font font, int x, int y, int width, String label, int color,
+                                   double mouseX, double mouseY) {
+        boolean hover = inside(mouseX, mouseY, x, y, width, BUTTON_HEIGHT);
+        g.fill(x - 1, y - 1, x + width + 1, y + BUTTON_HEIGHT + 1, color);
+        g.fill(x, y, x + width, y + BUTTON_HEIGHT, hover ? HOVER_FACE : FACE);
+        g.centeredText(small(label), x + width / 2, y + 3, color);
     }
 
     private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
@@ -812,8 +817,8 @@ public final class ScreenActions {
         String typed = null;
         if (keyCode >= InputConstants.KEY_A && keyCode <= InputConstants.KEY_Z) {
             typed = String.valueOf((char) ('a' + keyCode - InputConstants.KEY_A));
-        } else if (keyCode >= InputConstants.KEY_0 && keyCode <= InputConstants.KEY_9) {
-            typed = String.valueOf((char) ('0' + keyCode - InputConstants.KEY_0));
+        } else if (digit(keyCode) >= 0) {
+            typed = String.valueOf(digit(keyCode));
         } else if (keyCode == InputConstants.KEY_SPACE) {
             typed = " ";
         }
@@ -827,17 +832,30 @@ public final class ScreenActions {
         return true;
     }
 
+    /** The digit a number key types, or -1. The key codes are not in digit order on every Minecraft version. */
+    private static int digit(int keyCode) {
+        int[] keys = {InputConstants.KEY_0, InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3,
+                InputConstants.KEY_4, InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_7,
+                InputConstants.KEY_8, InputConstants.KEY_9};
+        for (int i = 0; i < keys.length; i++) {
+            if (keys[i] == keyCode) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static int voidPages() {
         // The list has one extra cell, where items are dropped; search results do not.
         int cells = voidEntries().size() + (voidSearch.isEmpty() ? 1 : 0);
-        return Math.max(1, (cells + VOID_PAGE_SIZE - 1) / VOID_PAGE_SIZE);
+        return Math.max(1, (cells + voidPageSize() - 1) / voidPageSize());
     }
 
     private static List<String> voidPageItems() {
         List<String> all = voidEntries();
         voidPage = Math.max(0, Math.min(voidPage, voidPages() - 1));
-        int from = voidPage * VOID_PAGE_SIZE;
-        return all.subList(Math.min(from, all.size()), Math.min(all.size(), from + VOID_PAGE_SIZE));
+        int from = voidPage * voidPageSize();
+        return all.subList(Math.min(from, all.size()), Math.min(all.size(), from + voidPageSize()));
     }
 
     /** Whether the page shows the empty cell after the last listed item, which is where items are dropped. */
@@ -847,24 +865,43 @@ public final class ScreenActions {
 
     private static int voidRows() {
         int cells = voidPageItems().size() + (voidDropCell() ? 1 : 0);
-        return Math.max(1, (cells + DIALOG_COLUMNS - 1) / DIALOG_COLUMNS);
+        return Math.max(1, (cells + voidColumns() - 1) / voidColumns());
     }
 
     private static int voidHeight() {
         return VOID_GRID_TOP + voidRows() * 18 + 30;
     }
 
-    /** Beside the inventory when there is room, so the slots stay in view to click; centered otherwise. */
+    /** As many columns, up to nine, as fit beside the inventory, so its slots stay in view to click. */
+    private static int voidColumns() {
+        int space = Platform.guiOrigin().left(voidScreen) - 4 - EDGE;
+        int fit = (space - 16) / 18;
+        return fit < VOID_MIN_COLUMNS ? DIALOG_COLUMNS : Math.min(DIALOG_COLUMNS, fit);
+    }
+
+    private static int voidWidth() {
+        return voidColumns() * 18 + 16;
+    }
+
+    private static int voidButtonWidth() {
+        return Math.min(BUTTON_WIDTH, (voidWidth() - 28) / 2);
+    }
+
+    private static int voidPageSize() {
+        return VOID_PAGE_ROWS * voidColumns();
+    }
+
+    /** Left of the inventory, or right of it; centered only when the window is too narrow for either. */
     private static int voidLeft(AbstractContainerScreen<?> screen) {
         int guiLeft = Platform.guiOrigin().left(screen);
-        if (guiLeft - 4 - DIALOG_WIDTH >= EDGE) {
-            return guiLeft - 4 - DIALOG_WIDTH;
+        if (guiLeft - 4 - voidWidth() >= EDGE) {
+            return guiLeft - 4 - voidWidth();
         }
         int right = screen.width - guiLeft + 4;
-        if (right + DIALOG_WIDTH <= screen.width - EDGE) {
+        if (right + voidWidth() <= screen.width - EDGE) {
             return right;
         }
-        return screen.width / 2 - DIALOG_WIDTH / 2;
+        return screen.width / 2 - voidWidth() / 2;
     }
 
     private static int voidTop(AbstractContainerScreen<?> screen) {
@@ -893,7 +930,7 @@ public final class ScreenActions {
         if (voidScreen == null) {
             return null;
         }
-        return new int[]{voidLeft(voidScreen), voidTop(voidScreen), DIALOG_WIDTH, voidHeight()};
+        return new int[]{voidLeft(voidScreen), voidTop(voidScreen), voidWidth(), voidHeight()};
     }
 
     /** The screen the panel is open on, or null. */
@@ -937,7 +974,7 @@ public final class ScreenActions {
         int left = voidLeft(screen);
         int top = voidTop(screen);
         int height = voidHeight();
-        if (!inside(mouseX, mouseY, left, top, DIALOG_WIDTH, height)) {
+        if (!inside(mouseX, mouseY, left, top, voidWidth(), height)) {
             Slot slot = slotUnder(screen, mouseX, mouseY);
             if (slot != null && slot.hasItem()) {
                 addVoid(idOf(slot.getItem()));
@@ -950,17 +987,17 @@ public final class ScreenActions {
                 voidPage = Math.max(0, voidPage - 1);
                 return true;
             }
-            if (inside(mouseX, mouseY, left + DIALOG_WIDTH - 20, top + 4, 14, 12)) {
+            if (inside(mouseX, mouseY, left + voidWidth() - 20, top + 4, 14, 12)) {
                 voidPage = Math.min(voidPages() - 1, voidPage + 1);
                 return true;
             }
         }
-        if (inside(mouseX, mouseY, left + 8, top + 18, DIALOG_WIDTH - 16, 12)) {
+        if (inside(mouseX, mouseY, left + 8, top + 18, voidWidth() - 16, 12)) {
             voidSearching = true;
             return true;
         }
         int buttonY = top + height - 22;
-        if (inside(mouseX, mouseY, left + 12, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT)) {
+        if (inside(mouseX, mouseY, left + 12, buttonY, voidButtonWidth(), BUTTON_HEIGHT)) {
             VoidLists.clear(voidKey);
             if (Sorter.GROUP_PLAYER.equals(voidKey)) {
                 AutofillSync.sendPlayerVoid();
@@ -968,15 +1005,16 @@ public final class ScreenActions {
             voidPage = 0;
             return true;
         }
-        if (inside(mouseX, mouseY, left + DIALOG_WIDTH - 12 - BUTTON_WIDTH, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT)) {
+        if (inside(mouseX, mouseY, left + voidWidth() - 12 - voidButtonWidth(), buttonY, voidButtonWidth(), BUTTON_HEIGHT)) {
             closeVoid();
             return true;
         }
         List<String> shown = voidPageItems();
         for (int i = 0; i < shown.size(); i++) {
-            if (inside(mouseX, mouseY, left + 8 + (i % DIALOG_COLUMNS) * 18,
-                    top + VOID_GRID_TOP + (i / DIALOG_COLUMNS) * 18, 16, 16)) {
+            if (inside(mouseX, mouseY, left + 8 + (i % voidColumns()) * 18,
+                    top + VOID_GRID_TOP + (i / voidColumns()) * 18, 16, 16)) {
                 // A search result is added (or taken off again); a listed item is removed.
+                voidSearching = !voidSearch.isEmpty();
                 if (voidSearch.isEmpty() || VoidLists.contains(voidKey, shown.get(i))) {
                     removeVoid(shown.get(i));
                 } else {
@@ -1002,21 +1040,21 @@ public final class ScreenActions {
         List<String> shown = voidPageItems();
         String tooltip = null;
 
-        g.fill(left - 1, top - 1, left + DIALOG_WIDTH + 1, top + height + 1, FRAME);
-        g.fill(left, top, left + DIALOG_WIDTH, top + height, FACE);
-        g.centeredText(small("Void list"), left + DIALOG_WIDTH / 2, top + 7, TEXT);
+        g.fill(left - 1, top - 1, left + voidWidth() + 1, top + height + 1, FRAME);
+        g.fill(left, top, left + voidWidth(), top + height, FACE);
+        g.centeredText(small("Void list"), left + voidWidth() / 2, top + 7, TEXT);
         if (voidPages() > 1) {
             drawArrow(g, left + 6, top + 4, "<", mouseX, mouseY);
-            drawArrow(g, left + DIALOG_WIDTH - 20, top + 4, ">", mouseX, mouseY);
+            drawArrow(g, left + voidWidth() - 20, top + 4, ">", mouseX, mouseY);
         }
         int boxY = top + 18;
-        g.fill(left + 7, boxY - 1, left + DIALOG_WIDTH - 7, boxY + 13, voidSearching ? GOLD : FRAME);
-        g.fill(left + 8, boxY, left + DIALOG_WIDTH - 8, boxY + 12, FACE);
+        g.fill(left + 7, boxY - 1, left + voidWidth() - 7, boxY + 13, voidSearching ? GOLD : FRAME);
+        g.fill(left + 8, boxY, left + voidWidth() - 8, boxY + 12, FACE);
         String boxText = voidSearch.isEmpty() && !voidSearching ? "Search" : voidSearch + (voidSearching ? "_" : "");
         g.text(small(boxText), left + 12, boxY + ROW_TEXT_OFFSET, voidSearch.isEmpty() ? LOCKED_FAINT : TEXT);
         for (int i = 0; i < shown.size(); i++) {
-            int x = left + 8 + (i % DIALOG_COLUMNS) * 18;
-            int y = top + VOID_GRID_TOP + (i / DIALOG_COLUMNS) * 18;
+            int x = left + 8 + (i % voidColumns()) * 18;
+            int y = top + VOID_GRID_TOP + (i / voidColumns()) * 18;
             ItemStack stack = stackOf(shown.get(i));
             if (!voidSearch.isEmpty() && VoidLists.contains(voidKey, shown.get(i))) {
                 g.fill(x - 1, y - 1, x + 17, y + 17, RED_TINT);
@@ -1034,8 +1072,8 @@ public final class ScreenActions {
         }
         if (voidDropCell()) {
             int i = shown.size();
-            int x = left + 8 + (i % DIALOG_COLUMNS) * 18;
-            int y = top + VOID_GRID_TOP + (i / DIALOG_COLUMNS) * 18;
+            int x = left + 8 + (i % voidColumns()) * 18;
+            int y = top + VOID_GRID_TOP + (i / voidColumns()) * 18;
             g.fill(x - 1, y - 1, x + 17, y, GOLD);
             g.fill(x - 1, y + 16, x + 17, y + 17, GOLD);
             g.fill(x - 1, y, x, y + 16, GOLD);
@@ -1043,8 +1081,8 @@ public final class ScreenActions {
             g.fill(x, y, x + 16, y + 16, GOLD_TINT);
         }
         int buttonY = top + height - 22;
-        drawButton(g, font, left + 12, buttonY, "Clear", RED, mouseX, mouseY);
-        drawButton(g, font, left + DIALOG_WIDTH - 12 - BUTTON_WIDTH, buttonY, "Close", GOLD, mouseX, mouseY);
+        drawButton(g, font, left + 12, buttonY, voidButtonWidth(), "Clear", RED, mouseX, mouseY);
+        drawButton(g, font, left + voidWidth() - 12 - voidButtonWidth(), buttonY, voidButtonWidth(), "Close", GOLD, mouseX, mouseY);
         return tooltip;
     }
 

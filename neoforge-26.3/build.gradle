@@ -84,7 +84,7 @@ dependencies {
     compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
     compileOnly "curse.maven:architectury-api-419699:9111315"
     if (devMods.contains("rei") || devMods.contains("all")) localRuntime "curse.maven:architectury-api-419699:9111315"
-    if (devMods.contains("rei") || devMods.contains("all")) localRuntime "curse.maven:cloth-config-348521:8269700"
+    if (devMods.contains("rei") || devMods.contains("all")) localRuntime "curse.maven:cloth-config-348521:9807595"
 }
 sourceSets.main.java.srcDir '../version-26.3/src/jei/java'
 sourceSets.main.java.srcDir '../version-26.3/src/rei/java'

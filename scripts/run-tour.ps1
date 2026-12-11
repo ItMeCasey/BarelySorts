@@ -43,14 +43,16 @@ if ($env:BS_TOUR_JVM) { $env:JAVA_TOOL_OPTIONS = $env:BS_TOUR_JVM }
 # Shift-click-crafting checks.
 $log = Join-Path $env:LOCALAPPDATA 'launch-isolated\MCTest.log'
 $env:BARELYSORTS_TOUR = $Layer
-& powershell -NoProfile -File C:\Users\casey\.claude\tools\launch-isolated.ps1 -Run -WorkDir $dir -Command '.\gradlew.bat runClient -Ptour --no-daemon'
+# BS_TOUR_PART=void checks the void list. BS_TOUR_MODS=jei|rei|emi adds a viewer (NeoForge layers) and drags from it.
+$extra = if ($env:BS_TOUR_MODS) { " -PdevMods=$($env:BS_TOUR_MODS)" } else { '' }
+& powershell -NoProfile -File C:\Users\casey\.claude\tools\launch-isolated.ps1 -Run -WorkDir $dir -Command "`"C:\Program Files\Git\bin\bash.exe`" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew runClient -Ptour$extra --no-daemon"
 Remove-Item Env:\BARELYSORTS_TOUR
 
 $deadline = (Get-Date).AddMinutes(8)
 while ((Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 5
     $text = Get-Content $log -Raw -ErrorAction SilentlyContinue
-    if ($text -match 'BS-TOUR (DONE|FAILED)') { break }
+    if ($text -match 'BS-TOUR (DONE|FAILED)|BUILD FAILED') { break }
 }
 Get-Content $log -ErrorAction SilentlyContinue | Select-String 'BS-TOUR|Exception|ERROR' | Select-Object -Last 60
 Start-Sleep -Seconds 8

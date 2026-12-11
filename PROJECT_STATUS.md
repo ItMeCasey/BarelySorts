@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-11
-Summary: 2026.12.2 is released; 2026.12.3 (void list) is code complete and passes every build on GitHub, not yet tried in a game or released.
+Summary: 2026.12.3 (void list) passed the game checks on 13 of 14 builds; Fabric 26.3 is held back.
 Spend: none
 
 ## Foundation
@@ -49,11 +49,12 @@ Spend: none
 - [x] Per-group void lists saved in config/barelysorts-void.json; server deletes listed items; 5 unit tests (w:3)
 - [x] Listed items are deleted before pickup (pickup event on Forge and NeoForge, start-of-tick sweep on Fabric) (w:2)
 - [x] "Void" settings row and item panel: add from a slot or the cursor, remove, clear, paging, item search (w:2)
-- [~] Drag from JEI, REI, EMI and BEI (through its JEI bridge) onto the panel, and viewer lists kept off it: compiled, not tried in a game (w:3)
+- [x] Drag from JEI, REI, EMI and BEI (through its JEI bridge) onto the panel, and viewer lists kept off it: tried in game on NeoForge, not on Forge or Fabric (w:3)
 - [x] ModJS: onVoid event and voidList read (w:2)
 - [x] Fabric 26.2 builds again (Loom 1.17) (w:1)
 - [~] Forge 1.21.1: builds on GitHub; ForgeGradle's recompile step crashes on this PC only (w:1)
-- [ ] Try the void list and the viewer drags in a game client (w:3)
+- [x] Void list checked by the client tour (BS_TOUR_PART=void) on 13 builds; viewer drags on NeoForge (w:3)
+- [ ] Fabric 26.3: the dev client crashes in native code while loading (3 of 3 tries); it stays at 2026.12.2 (w:2)
 - [ ] Release 2026.12.3 and update the wiki (w:2)
 
 ## Testing and release
