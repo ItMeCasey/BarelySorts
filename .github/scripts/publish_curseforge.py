@@ -51,9 +51,9 @@ def minecraft_version_of(minecraft, wanted=None):
     found = set(module_versions(minecraft).values())
     if wanted in found:
         return wanted
-    if len(found) > 1:
+    if len(found) > 1 and wanted is None:
         sys.exit(f"Modules of Minecraft {minecraft} disagree on mod_version: {sorted(found)}")
-    return found.pop() if found else None
+    return max(found) if found else None  # without `wanted` in it, the caller skips this Minecraft version
 
 
 def token():
