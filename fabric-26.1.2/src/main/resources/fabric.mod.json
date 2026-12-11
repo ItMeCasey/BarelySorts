@@ -11,7 +11,9 @@
   "mixins": ["barelysorts.mixins.json"],
   "entrypoints": {
     "main": ["com.itmecasey.barelysorts.fabric.FabricBarelySorts"],
-    "client": ["com.itmecasey.barelysorts.fabric.FabricClient"]
+    "client": ["com.itmecasey.barelysorts.fabric.FabricClient"],
+    "jei_mod_plugin": ["com.itmecasey.barelysorts.compat.jei.SortsJeiPlugin"],
+    "rei_client": ["com.itmecasey.barelysorts.compat.rei.SortsReiPlugin"]
   },
   "depends": {
     "fabricloader": ">=0.16.0",

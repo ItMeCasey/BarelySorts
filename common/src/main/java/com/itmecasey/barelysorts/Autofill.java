@@ -76,8 +76,13 @@ public final class Autofill {
 
     public static void tick(ServerPlayer player) {
         Inventory inventory = player.getInventory();
-        ItemStack[] previous = SNAPSHOTS.computeIfAbsent(player.getUUID(), id -> copyHotbar(inventory));
         Saved settings = settingsFor(player);
+        // Voided items go first, so autofill never sees them, and never refills a slot that was just voided.
+        Set<Integer> voided = VoidList.tick(player, Set.copyOf(settings.locked()));
+        if (!voided.isEmpty()) {
+            markManual(player.getUUID(), voided);
+        }
+        ItemStack[] previous = SNAPSHOTS.computeIfAbsent(player.getUUID(), id -> copyHotbar(inventory));
         boolean atOne = settings.replaceAtOne();
         Set<Integer> locked = Set.copyOf(settings.locked());
         Set<Integer> manual = MANUAL.getOrDefault(player.getUUID(), Set.of());
@@ -105,6 +110,7 @@ public final class Autofill {
         SNAPSHOTS.remove(player);
         SETTINGS.remove(player);
         MANUAL.remove(player);
+        VoidList.forget(player);
         SortScripts.forget(player);
     }
 

@@ -51,3 +51,20 @@ processResources {
                'mod_license': mod_license, 'mod_authors': mod_authors, 'mod_description': mod_description
     }
 }
+
+// --- Optional recipe viewers: compile-only, loaded by the viewer itself through its entry point in fabric.mod.json ---
+// Items dragged out of a viewer's list drop onto the void list panel.
+repositories {
+    maven { name = 'Cursemaven (fallback)'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+dependencies {
+    modCompileOnly "curse.maven:jei-238222:7361888"
+    modCompileOnly "curse.maven:roughly-enough-items-310111:6199139"
+    modCompileOnly "curse.maven:architectury-api-419699:9608862"
+    compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+    modCompileOnly "curse.maven:emi-580555:8081407"
+}
+sourceSets.main.java.srcDir '../version-1.21.1/src/jei/java'
+sourceSets.main.java.srcDir '../version-1.21.1/src/rei/java'
+sourceSets.main.java.srcDir '../version-1.21.1/src/emi/java'

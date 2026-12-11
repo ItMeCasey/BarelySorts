@@ -13,6 +13,9 @@ sorts it, and a hamburger that opens its settings.
 - Stackable items merge into full stacks before sorting.
 - The hotbar is never sorted and never moves.
 - **Autofill:** when the last item in a hotbar slot is used up, the same item moves in from the main inventory.
+- **Void list** (per group, in its settings): listed items are deleted when they enter that inventory. For your own
+  inventory a listed item is deleted instead of picked up. A container's list works while the container is open.
+  Add items from a slot, from the cursor, or by dragging from BEI, JEI, REI or EMI. Deleted items cannot be recovered.
 - **Quick-move:** ctrl-click moves one item, shift-ctrl-click moves every item of that type, and holding shift and the left mouse button while dragging moves each stack you pass.
 
 ## For other mods
@@ -39,8 +42,8 @@ The 1.20.1 jar (2026.11.3) is reobfuscated to the names a real game uses and was
 
 ## Other mods
 
-BarelySorts adds no items, blocks, recipes or entities, so it has no BEI, REI, JEI, EMI, SMWTI or Jade integration. See
-[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+Items can be dragged from BEI, JEI, REI or EMI onto the void list. BarelySorts adds no items, blocks, recipes or entities, so
+it has nothing to show in a viewer, SMWTI or Jade. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## License
 

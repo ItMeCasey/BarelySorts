@@ -4,10 +4,13 @@ import com.itmecasey.barelysorts.GroupSettings;
 import com.itmecasey.barelysorts.Compat;
 import com.itmecasey.barelysorts.Platform;
 import com.itmecasey.barelysorts.Sorter;
+import com.itmecasey.barelysorts.VoidIds;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -16,8 +19,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -87,12 +92,24 @@ public final class ScreenActions {
     private static AbstractContainerScreen<?> confirmScreen;
     private static List<Integer> confirmSlots = List.of();
 
+    /** The void list panel is open for one group of one screen, or nowhere. */
+    private static AbstractContainerScreen<?> voidScreen;
+    private static String voidKey;
+    private static int voidPage;
+    private static final int VOID_PAGE_ROWS = 5;
+    private static final int VOID_PAGE_SIZE = VOID_PAGE_ROWS * DIALOG_COLUMNS;
+    /** The container void list last sent to the server, so it is sent again only when it changes. */
+    private static String lastContainerVoid;
+    private static AbstractContainerScreen<?> lastVoidSyncScreen;
+    private static Map<String, Item> itemsById;
+
     private ScreenActions() {
     }
 
     public static void render(AbstractContainerScreen<?> screen, Draw graphics, double mouseX, double mouseY) {
         updateMarking(screen);
         updateShiftDrag(screen, mouseX, mouseY);
+        syncContainerVoid(screen);
 
         // Everything below is drawn above the item stacks, which the game draws higher than plain fills.
         graphics.push();
@@ -114,11 +131,14 @@ public final class ScreenActions {
                 renderPopup(graphics, group, mouseX, mouseY);
             }
         }
+        if (voidScreen == screen) {
+            tooltip = renderVoid(graphics, screen, mouseX, mouseY);
+        }
         if (confirmScreen == screen) {
             renderConfirm(graphics, screen, mouseX, mouseY);
         }
         graphics.pop();
-        // Tooltips are for the two buttons only. The popup rows have none.
+        // Tooltips are for the two buttons and the void list's items only. The popup rows have none.
         if (tooltip != null && confirmScreen != screen) {
             graphics.tooltip(Component.literal(tooltip), (int) mouseX, (int) mouseY);
         }
@@ -141,12 +161,17 @@ public final class ScreenActions {
             // The dialog is modal: clicks outside it do nothing until it is answered.
             return true;
         }
+        if (voidScreen == screen && button == LEFT_BUTTON && voidMouse(screen, mouseX, mouseY)) {
+            return true;
+        }
         if (popupScreen == screen && button == LEFT_BUTTON) {
             for (Group group : Group.of(screen)) {
                 if (isPopupOpen(screen, group) && insidePopup(group, mouseX, mouseY)) {
                     int row = (int) ((mouseY - popupTop(group)) / ROW_HEIGHT);
                     if (row == ROW_SLOTS) {
                         startSelecting(screen, group);
+                    } else if (row == rowCount(group) - 1) {
+                        openVoid(screen, group);
                     } else {
                         toggle(group, row);
                     }
@@ -225,6 +250,10 @@ public final class ScreenActions {
         if (keyCode == InputConstants.KEY_ESCAPE) {
             if (confirmScreen == screen) {
                 closeConfirm();
+                return true;
+            }
+            if (voidScreen == screen) {
+                closeVoid();
                 return true;
             }
             if (selectScreen == screen) {
@@ -323,7 +352,7 @@ public final class ScreenActions {
             dragged.clear();
             dragScreen = screen;
         }
-        if (confirmScreen == screen || popupScreen == screen || selectScreen == screen) {
+        if (confirmScreen == screen || popupScreen == screen || selectScreen == screen || voidScreen == screen) {
             return;
         }
         Slot slot = slotUnder(screen, mouseX, mouseY);
@@ -615,9 +644,9 @@ public final class ScreenActions {
         return group.menuButtonY() + ButtonWidget.SIZE + 2;
     }
 
-    /** The player group has four rows (it has the tool swap setting); the others have three. */
+    /** The player group has five rows (it has the tool swap setting); the others have four. The void list is last. */
     private static int rowCount(Group group) {
-        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 4 : 3;
+        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 5 : 4;
     }
 
     private static int popupHeight(Group group) {
@@ -657,9 +686,10 @@ public final class ScreenActions {
         GroupSettings settings = ClientSettings.get(group.settingsKey());
         List<String> labels = new ArrayList<>(List.of(
                 methodLabel(settings), keyLabel(settings), slotsLabel(settings)));
-        if (rowCount(group) == 4) {
+        if (Sorter.GROUP_PLAYER.equals(group.settingsKey())) {
             labels.add(toolsLabel(settings));
         }
+        labels.add("Void: " + VoidLists.get(group.settingsKey()).size());
         return labels;
     }
 
@@ -697,5 +727,278 @@ public final class ScreenActions {
 
     private static String toolsLabel(GroupSettings settings) {
         return settings.replaceAtOne() ? "Tools: at 1 durability" : "Tools: when broken";
+    }
+
+    // ---- Void list: a panel of the items an inventory group deletes on entry ----
+
+    private static void openVoid(AbstractContainerScreen<?> screen, Group group) {
+        closePopup();
+        voidScreen = screen;
+        voidKey = group.settingsKey();
+        voidPage = 0;
+    }
+
+    private static void closeVoid() {
+        voidScreen = null;
+        voidKey = null;
+    }
+
+    private static List<String> voidItems() {
+        return VoidLists.get(voidKey);
+    }
+
+    private static int voidPages() {
+        return voidItems().size() / VOID_PAGE_SIZE + 1;
+    }
+
+    private static List<String> voidPageItems() {
+        List<String> all = voidItems();
+        voidPage = Math.max(0, Math.min(voidPage, voidPages() - 1));
+        int from = voidPage * VOID_PAGE_SIZE;
+        return all.subList(Math.min(from, all.size()), Math.min(all.size(), from + VOID_PAGE_SIZE));
+    }
+
+    /** Whether the page shows the empty cell after the last item, which is where items are dropped. */
+    private static boolean voidDropCell() {
+        return voidPage == voidPages() - 1 && voidItems().size() < VoidIds.MAX_IDS;
+    }
+
+    private static int voidRows() {
+        int cells = voidPageItems().size() + (voidDropCell() ? 1 : 0);
+        return Math.max(1, (cells + DIALOG_COLUMNS - 1) / DIALOG_COLUMNS);
+    }
+
+    private static int voidHeight() {
+        return 20 + voidRows() * 18 + 30;
+    }
+
+    /** Beside the inventory when there is room, so the slots stay in view to click; centered otherwise. */
+    private static int voidLeft(AbstractContainerScreen<?> screen) {
+        int guiLeft = Platform.guiOrigin().left(screen);
+        if (guiLeft - 4 - DIALOG_WIDTH >= EDGE) {
+            return guiLeft - 4 - DIALOG_WIDTH;
+        }
+        int right = screen.width - guiLeft + 4;
+        if (right + DIALOG_WIDTH <= screen.width - EDGE) {
+            return right;
+        }
+        return screen.width / 2 - DIALOG_WIDTH / 2;
+    }
+
+    private static int voidTop(AbstractContainerScreen<?> screen) {
+        int top = Platform.guiOrigin().top(screen);
+        return Math.max(EDGE, Math.min(top, screen.height - voidHeight() - EDGE));
+    }
+
+    private static ItemStack stackOf(String id) {
+        if (itemsById == null) {
+            Map<String, Item> map = new HashMap<>();
+            for (Item item : BuiltInRegistries.ITEM) {
+                map.put(BuiltInRegistries.ITEM.getKey(item).toString(), item);
+            }
+            itemsById = map;
+        }
+        Item item = itemsById.get(id);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    private static String idOf(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    /** The panel's area (x, y, width, height) while it is open, for recipe viewers that drop items on it; else null. */
+    public static int[] voidTargetArea() {
+        if (voidScreen == null) {
+            return null;
+        }
+        return new int[]{voidLeft(voidScreen), voidTop(voidScreen), DIALOG_WIDTH, voidHeight()};
+    }
+
+    /** The screen the panel is open on, or null. */
+    public static AbstractContainerScreen<?> voidTargetScreen() {
+        return voidScreen;
+    }
+
+    /** Adds an item (by registry id) dropped from a recipe viewer. Returns whether the list changed. */
+    public static boolean voidDrop(String itemId) {
+        return voidScreen != null && addVoid(itemId);
+    }
+
+    /** Adds a dropped item stack. Returns whether the list changed. */
+    public static boolean voidDrop(ItemStack stack) {
+        return !stack.isEmpty() && voidDrop(idOf(stack));
+    }
+
+    private static boolean addVoid(String itemId) {
+        if (voidKey == null || !VoidLists.add(voidKey, itemId)) {
+            return false;
+        }
+        if (Sorter.GROUP_PLAYER.equals(voidKey)) {
+            AutofillSync.sendPlayerVoid();
+        }
+        return true;
+    }
+
+    private static void removeVoid(String itemId) {
+        VoidLists.remove(voidKey, itemId);
+        if (Sorter.GROUP_PLAYER.equals(voidKey)) {
+            AutofillSync.sendPlayerVoid();
+        }
+    }
+
+    /**
+     * Handles a left click while the panel is open. Clicks on the panel remove an item, page, clear or close, or add
+     * the carried item; a click on a slot of the screen adds that slot's item. Anything else is left to the screen
+     * and to recipe viewers. Returns true when the click was used.
+     */
+    private static boolean voidMouse(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
+        int left = voidLeft(screen);
+        int top = voidTop(screen);
+        int height = voidHeight();
+        if (!inside(mouseX, mouseY, left, top, DIALOG_WIDTH, height)) {
+            Slot slot = slotUnder(screen, mouseX, mouseY);
+            if (slot != null && slot.hasItem()) {
+                addVoid(idOf(slot.getItem()));
+                return true;
+            }
+            return false;
+        }
+        if (voidPages() > 1) {
+            if (inside(mouseX, mouseY, left + 6, top + 4, 14, 12)) {
+                voidPage = Math.max(0, voidPage - 1);
+                return true;
+            }
+            if (inside(mouseX, mouseY, left + DIALOG_WIDTH - 20, top + 4, 14, 12)) {
+                voidPage = Math.min(voidPages() - 1, voidPage + 1);
+                return true;
+            }
+        }
+        int buttonY = top + height - 22;
+        if (inside(mouseX, mouseY, left + 12, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT)) {
+            VoidLists.clear(voidKey);
+            if (Sorter.GROUP_PLAYER.equals(voidKey)) {
+                AutofillSync.sendPlayerVoid();
+            }
+            voidPage = 0;
+            return true;
+        }
+        if (inside(mouseX, mouseY, left + DIALOG_WIDTH - 12 - BUTTON_WIDTH, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT)) {
+            closeVoid();
+            return true;
+        }
+        List<String> shown = voidPageItems();
+        for (int i = 0; i < shown.size(); i++) {
+            if (inside(mouseX, mouseY, left + 8 + (i % DIALOG_COLUMNS) * 18, top + 20 + (i / DIALOG_COLUMNS) * 18,
+                    16, 16)) {
+                removeVoid(shown.get(i));
+                return true;
+            }
+        }
+        // Anywhere else on the panel adds the item held on the cursor.
+        ItemStack carried = screen.getMenu().getCarried();
+        if (!carried.isEmpty()) {
+            addVoid(idOf(carried));
+        }
+        return true;
+    }
+
+    /** Draws the panel. Returns the tooltip text of the item under the mouse, or null. */
+    private static String renderVoid(Draw g, AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
+        int left = voidLeft(screen);
+        int top = voidTop(screen);
+        int height = voidHeight();
+        Font font = Minecraft.getInstance().font;
+        List<String> shown = voidPageItems();
+        String tooltip = null;
+
+        g.fill(left - 1, top - 1, left + DIALOG_WIDTH + 1, top + height + 1, FRAME);
+        g.fill(left, top, left + DIALOG_WIDTH, top + height, FACE);
+        g.centeredText(small("Void list"), left + DIALOG_WIDTH / 2, top + 7, TEXT);
+        if (voidPages() > 1) {
+            drawArrow(g, left + 6, top + 4, "<", mouseX, mouseY);
+            drawArrow(g, left + DIALOG_WIDTH - 20, top + 4, ">", mouseX, mouseY);
+        }
+        for (int i = 0; i < shown.size(); i++) {
+            int x = left + 8 + (i % DIALOG_COLUMNS) * 18;
+            int y = top + 20 + (i / DIALOG_COLUMNS) * 18;
+            ItemStack stack = stackOf(shown.get(i));
+            if (stack.isEmpty()) {
+                // An item from a mod that is not installed: it stays listed, drawn as a red square.
+                g.fill(x, y, x + 16, y + 16, RED_TINT);
+            } else {
+                g.item(stack, x, y);
+            }
+            if (inside(mouseX, mouseY, x, y, 16, 16)) {
+                g.fill(x, y, x + 16, y + 16, RED_TINT);
+                tooltip = stack.isEmpty() ? shown.get(i) : stack.getHoverName().getString();
+            }
+        }
+        if (voidDropCell()) {
+            int i = shown.size();
+            int x = left + 8 + (i % DIALOG_COLUMNS) * 18;
+            int y = top + 20 + (i / DIALOG_COLUMNS) * 18;
+            g.fill(x - 1, y - 1, x + 17, y, GOLD);
+            g.fill(x - 1, y + 16, x + 17, y + 17, GOLD);
+            g.fill(x - 1, y, x, y + 16, GOLD);
+            g.fill(x + 16, y, x + 17, y + 16, GOLD);
+            g.fill(x, y, x + 16, y + 16, GOLD_TINT);
+        }
+        int buttonY = top + height - 22;
+        drawButton(g, font, left + 12, buttonY, "Clear", RED, mouseX, mouseY);
+        drawButton(g, font, left + DIALOG_WIDTH - 12 - BUTTON_WIDTH, buttonY, "Close", GOLD, mouseX, mouseY);
+        return tooltip;
+    }
+
+    private static void drawArrow(Draw g, int x, int y, String label, double mouseX, double mouseY) {
+        boolean hover = inside(mouseX, mouseY, x, y, 14, 12);
+        g.fill(x - 1, y - 1, x + 15, y + 13, GOLD);
+        g.fill(x, y, x + 14, y + 12, hover ? HOVER_FACE : FACE);
+        g.centeredText(small(label), x + 7, y + 2, GOLD);
+    }
+
+    /**
+     * Keeps the server's copy of the open container's void list current: sent when a container opens, and again
+     * whenever its list or its locked slots change. Sending an empty list clears it.
+     */
+    private static void syncContainerVoid(AbstractContainerScreen<?> screen) {
+        if (lastVoidSyncScreen != screen) {
+            // A new screen is a new menu, which the server knows nothing about yet.
+            lastVoidSyncScreen = screen;
+            lastContainerVoid = null;
+        }
+        for (Group group : Group.of(screen)) {
+            if (!Sorter.GROUP_CONTAINER.equals(group.name())) {
+                continue;
+            }
+            List<String> ids = VoidLists.get(group.settingsKey());
+            int containerId = screen.getMenu().containerId;
+            if (ids.isEmpty()) {
+                if (lastContainerVoid != null) {
+                    lastContainerVoid = null;
+                    Platform.sendSort(containerId, Sorter.VOID, Sorter.GROUP_CONTAINER, "", "");
+                }
+                return;
+            }
+            Set<Integer> locked = lockedMenuSlots(screen);
+            List<String> lockedHere = new ArrayList<>();
+            for (Slot slot : group.slots()) {
+                if (locked.contains(slot.index)) {
+                    lockedHere.add(String.valueOf(slot.index));
+                }
+            }
+            String joined = VoidIds.join(ids);
+            String lockedText = String.join(",", lockedHere);
+            String state = containerId + "|" + joined + "|" + lockedText;
+            if (!state.equals(lastContainerVoid)) {
+                lastContainerVoid = state;
+                Platform.sendSort(containerId, Sorter.VOID, Sorter.GROUP_CONTAINER, joined, lockedText);
+            }
+            return;
+        }
+        if (lastContainerVoid != null) {
+            // The screen has no container group (the player's own inventory, say): nothing is guarded any more.
+            lastContainerVoid = null;
+            Platform.sendSort(screen.getMenu().containerId, Sorter.VOID, Sorter.GROUP_CONTAINER, "", "");
+        }
     }
 }

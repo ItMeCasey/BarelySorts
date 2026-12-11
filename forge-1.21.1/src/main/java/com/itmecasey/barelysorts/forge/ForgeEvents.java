@@ -30,6 +30,15 @@ public final class ForgeEvents {
         }
     }
 
+    /** A listed item is deleted before the pickup, so it never enters the inventory. */
+    @SubscribeEvent
+    public static void onPickup(net.minecraftforge.event.entity.player.EntityItemPickupEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && com.itmecasey.barelysorts.VoidList.capture(player, event.getItem())) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Autofill.forget(event.getEntity().getUUID());

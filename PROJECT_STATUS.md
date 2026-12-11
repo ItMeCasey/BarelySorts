@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-08
-Summary: 2026.12.2 (menu rules: any mod or the player says where the buttons show or hide) is released on GitHub and CurseForge without Fabric 26.2, whose build is broken by a missing Mojang library.
+Updated: 2026-12-11
+Summary: 2026.12.3 (a void list per inventory) is written and mostly compile-checked, not yet played or released; 2026.12.2 is the latest release.
 Spend: none
 
 ## Foundation
@@ -45,6 +45,15 @@ Spend: none
 - [x] Release 2026.12.2 without Fabric 26.2 (v2026.12.2 GitHub pre-release; five jars uploaded to CurseForge as beta, file ids 10133221 onward, 2026-12-08; fabric-26.2 stays at 2026.11.6) (w:1)
 - [ ] Fix the Fabric 26.2 build, then release it (w:2)
 
+## Void list (2026.12.3)
+- [x] Per-group void lists saved in config/barelysorts-void.json; server deletes listed items; 5 unit tests (w:3)
+- [x] Listed items are deleted before pickup (pickup event on Forge and NeoForge, start-of-tick sweep on Fabric) (w:2)
+- [x] "Void" settings row and item panel: add from a slot or the cursor, remove, clear, paging (w:2)
+- [~] Drag from JEI, REI, EMI and BEI (through its JEI bridge) onto the panel: compiled on every build that has a viewer except Forge 1.21.1 (w:3)
+- [ ] Fix the Forge 1.21.1 build (ForgeGradle recompile crashes, also without these changes) (w:2)
+- [ ] Try the void list and the viewer drags in a game client (w:3)
+- [ ] Release 2026.12.3 and update the wiki (w:2)
+
 ## Testing and release
 - [x] Unit tests for the shared logic (w:2)
 - [x] Headless dedicated-server load on every layer (w:3)
@@ -60,5 +69,5 @@ Spend: none
 ## Documentation and branding
 - [x] README, CHANGELOG, LICENSE and CurseForge description match the tested state (w:1)
 - [x] Branding: icon, banners, CurseForge description and listing kit (w:2)
-- [x] Compatibility standard: BEI, REI, JEI, EMI, SMWTI and Jade not applicable, no content added (docs/COMPATIBILITY.md) (w:1)
+- [x] Compatibility standard: no content to show in viewers or overlays; viewer drag onto the void list is the one integration (docs/COMPATIBILITY.md) (w:1)
 - [x] Wiki (9 pages) written, deployed and checked live at itmecasey.com/wiki/barelysorts (w:2)

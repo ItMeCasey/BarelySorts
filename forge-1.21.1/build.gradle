@@ -72,3 +72,15 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     into 'build/generated/sources/modMetadata'
 }
 sourceSets.main.resources.srcDir generateModMetadata
+
+// --- Optional recipe viewer (JEI): compile-only, loaded by JEI itself when it is installed ---
+// Items dragged out of JEI's list drop onto the void list panel. There is no REI for Forge 1.21.1. -PdevMods=jei adds it to the dev client.
+repositories {
+    maven { name = 'Cursemaven (fallback)'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+}
+def devMods = (project.findProperty("devMods") ?: "").toString().split(",").collect { it.trim() }
+dependencies {
+    compileOnly fg.deobf("curse.maven:jei-238222:9393325")
+    if (devMods.contains("jei") || devMods.contains("all")) runtimeOnly fg.deobf("curse.maven:jei-238222:9393325")
+}
+sourceSets.main.java.srcDir '../version-1.21.1/src/jei/java'

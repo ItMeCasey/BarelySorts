@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.3 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Fabric 26.2 stays at 2026.11.6)
+
+- Void list: every inventory group has its own list of items that are deleted when they enter it, chosen like the locked slots. Open it from the new "Void" row in the group's settings. Add an item by clicking a slot that holds it, by clicking the panel with it on the cursor, or by dragging it out of BEI, JEI, REI or EMI; click a listed item to remove it.
+- Your inventory's list stops items before they arrive: a listed item on the ground is deleted instead of picked up. Listed items that get in another way (shift-click, commands) are deleted on the next tick. Locked slots are left alone.
+- A container's list works while you have that container open. Items a hopper puts in while it is closed are not deleted.
+- Items match by item type; names and enchantments are not told apart. The lists are saved in `config/barelysorts-void.json`.
+
 ## 2026.12.2 (all Minecraft versions: 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; Fabric 26.2 stays at 2026.11.6)
 
 - Fabric on 26.2 is not part of this release: its build cannot resolve `lwjgl-freetype 3.4.1-mojang-2.15.0.3`, which Mojang's 26.2 library list now asks for and no repository has. The 26.2 jar has Forge and NeoForge only until that is fixed.

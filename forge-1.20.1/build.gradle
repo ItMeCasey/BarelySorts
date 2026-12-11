@@ -71,3 +71,24 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     into 'build/generated/sources/modMetadata'
 }
 sourceSets.main.resources.srcDir generateModMetadata
+
+// --- Optional recipe viewers (JEI, REI, EMI): compile-only, loaded by the viewer itself when it is installed ---
+// Items dragged out of a viewer's list drop onto the void list panel. -PdevMods=jei,rei,emi adds them to the dev client.
+repositories {
+    maven { name = 'Cursemaven (fallback)'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+def devMods = (project.findProperty("devMods") ?: "").toString().split(",").collect { it.trim() }
+dependencies {
+    compileOnly fg.deobf("curse.maven:jei-238222:9882487")
+    if (devMods.contains("jei")) runtimeOnly fg.deobf("curse.maven:jei-238222:9882487")
+    compileOnly fg.deobf("curse.maven:roughly-enough-items-310111:5846923")
+    compileOnly fg.deobf("curse.maven:architectury-api-419699:5137938")
+    compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+    compileOnly fg.deobf("curse.maven:emi-580555:8081375")
+    if (devMods.contains("emi")) runtimeOnly fg.deobf("curse.maven:emi-580555:8081375")
+}
+sourceSets.main.java.srcDir '../version-1.20.1/src/jei/java'
+sourceSets.main.java.srcDir '../version-1.20.1/src/rei/java'
+sourceSets.main.java.srcDir '../version-1.20.1/src/reiforge/java'
+sourceSets.main.java.srcDir '../version-1.20.1/src/emi/java'

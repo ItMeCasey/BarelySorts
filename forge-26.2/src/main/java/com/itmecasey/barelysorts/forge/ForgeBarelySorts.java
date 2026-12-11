@@ -58,6 +58,11 @@ public final class ForgeBarelySorts {
                 Autofill.tick(player);
             }
         });
+        // A listed item is deleted before the pickup, so it never enters the inventory.
+        net.minecraftforge.event.entity.player.EntityItemPickupEvent.BUS.addListener(
+                (net.minecraftforge.event.entity.player.EntityItemPickupEvent e) ->
+                        e.getEntity() instanceof ServerPlayer player
+                                && com.itmecasey.barelysorts.VoidList.capture(player, e.getItem()));
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) ->
                 Autofill.forget(e.getEntity().getUUID()));
 

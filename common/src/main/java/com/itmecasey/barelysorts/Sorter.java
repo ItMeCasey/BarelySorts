@@ -34,6 +34,7 @@ public final class Sorter {
     public static final String DELETE = "delete";
     public static final String QUICK_MOVE = "quickmove";
     public static final String MANUAL = "manual";
+    public static final String VOID = "void";
 
     /** Player main inventory is slots 9 to 35 of the player's Inventory. */
     private static final int MAIN_START = 9;
@@ -107,6 +108,12 @@ public final class Sorter {
         // Not a sort: the client reports a hotbar slot the player clicked, so autofill does not put it back.
         if (MANUAL.equals(group)) {
             Autofill.markManual(player.getUUID(), parseLocked(lockedIds));
+            return;
+        }
+        // Not a sort: a void list. The method field names the inventory group, the key field holds the item ids, and
+        // the locked field holds the locked menu slots of a container.
+        if (VOID.equals(group)) {
+            VoidList.receive(player, containerId, methodName, keyName, lockedIds);
             return;
         }
         // Not a sort: a quick move of one slot, with the mode in the method field ("one", "type" or "stack").

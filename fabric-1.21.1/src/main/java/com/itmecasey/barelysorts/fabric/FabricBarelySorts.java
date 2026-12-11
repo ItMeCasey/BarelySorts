@@ -24,6 +24,12 @@ public final class FabricBarelySorts implements ModInitializer {
         Platform.init(() -> FabricLoader.getInstance().getConfigDir(), (containerId, group, method, key, lockedIds) -> {
         });
 
+        // Listed items on the ground are deleted before the players' own tick picks them up.
+        ServerTickEvents.START_SERVER_TICK.register(server -> {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                com.itmecasey.barelysorts.VoidList.captureNearby(player);
+            }
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 Autofill.tick(player);

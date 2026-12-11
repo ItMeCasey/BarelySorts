@@ -30,6 +30,15 @@ public final class NeoForgeEvents {
         }
     }
 
+    /** A listed item is deleted before the pickup, so it never enters the inventory. */
+    @SubscribeEvent
+    public static void onPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {
+        if (event.getPlayer() instanceof ServerPlayer player
+                && com.itmecasey.barelysorts.VoidList.capture(player, event.getItemEntity())) {
+            event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
+        }
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Autofill.forget(event.getEntity().getUUID());
