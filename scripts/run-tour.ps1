@@ -31,7 +31,7 @@ if (-not $env:BS_KEEP_CONFIG) { Remove-Item -Force (Join-Path $run 'config/barel
 # Loom's run tasks start the game with the JVM that runs Gradle, so give Gradle the JDK this Minecraft version needs.
 $jdk = switch -Wildcard ($mc) {
     '1.20.*' { 'C:/Program Files/Eclipse Adoptium/jdk-17.0.5.8-hotspot' }
-    '1.21.*' { 'C:/Users/casey/tools/jdk-21' }
+    '1.21.*' { "$env:USERPROFILE/tools/jdk-21" }
     default { 'C:/Program Files/Microsoft/jdk-25.0.4.7-hotspot' }
 }
 $env:JAVA_HOME = $jdk
@@ -47,7 +47,7 @@ $log = Join-Path $env:LOCALAPPDATA 'launch-isolated\MCTest.log'
 $env:BARELYSORTS_TOUR = $Layer
 # BS_TOUR_PART=void checks the void list. BS_TOUR_MODS=jei|rei|emi adds a viewer (NeoForge layers) and drags from it.
 $extra = if ($env:BS_TOUR_MODS) { " -PdevMods=$($env:BS_TOUR_MODS)" } else { '' }
-& powershell -NoProfile -File C:\Users\casey\.claude\tools\launch-isolated.ps1 -Run -WorkDir $dir -Command "`"C:\Program Files\Git\bin\bash.exe`" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew runClient -Ptour$extra --no-daemon"
+& powershell -NoProfile -File $env:USERPROFILE\.claude\tools\launch-isolated.ps1 -Run -WorkDir $dir -Command "`"C:\Program Files\Git\bin\bash.exe`" $($env:USERPROFILE -replace '\\','/')/.claude/tools/gradle-slot.sh ./gradlew runClient -Ptour$extra --no-daemon"
 Remove-Item Env:\BARELYSORTS_TOUR
 
 $deadline = (Get-Date).AddMinutes(8)
@@ -58,5 +58,5 @@ while ((Get-Date) -lt $deadline) {
 }
 Get-Content $log -ErrorAction SilentlyContinue | Select-String 'BS-TOUR|Exception|ERROR' | Select-Object -Last 60
 Start-Sleep -Seconds 8
-& powershell -NoProfile -File C:\Users\casey\.claude\tools\launch-isolated.ps1 -Kill -WorkDir $dir
+& powershell -NoProfile -File $env:USERPROFILE\.claude\tools\launch-isolated.ps1 -Kill -WorkDir $dir
 Get-ChildItem (Join-Path $run 'screenshots\barelysorts_*') -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
