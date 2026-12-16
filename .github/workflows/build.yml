@@ -52,6 +52,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Dependencies come from our Maven, never Maven Central
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          OUR_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
+          OUR_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
+        run: |
+          if [ -n "$OUR_MAVEN_USER" ] && [ -n "$OUR_MAVEN_PASSWORD" ]; then
+            echo "IMC_MAVEN_USER=$OUR_MAVEN_USER" >> "$GITHUB_ENV"
+            echo "IMC_MAVEN_PASSWORD=$OUR_MAVEN_PASSWORD" >> "$GITHUB_ENV"
+            mkdir -p ~/.gradle/init.d
+            cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
+            echo "127.0.0.1 repo.maven.apache.org repo1.maven.org central.maven.org" | sudo tee -a /etc/hosts > /dev/null
+          fi
       - run: chmod +x gradlew
       - run: ./gradlew test --no-daemon
 
@@ -71,6 +86,21 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+      - name: Dependencies come from our Maven, never Maven Central
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          OUR_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
+          OUR_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
+        run: |
+          if [ -n "$OUR_MAVEN_USER" ] && [ -n "$OUR_MAVEN_PASSWORD" ]; then
+            echo "IMC_MAVEN_USER=$OUR_MAVEN_USER" >> "$GITHUB_ENV"
+            echo "IMC_MAVEN_PASSWORD=$OUR_MAVEN_PASSWORD" >> "$GITHUB_ENV"
+            mkdir -p ~/.gradle/init.d
+            cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
+            echo "127.0.0.1 repo.maven.apache.org repo1.maven.org central.maven.org" | sudo tee -a /etc/hosts > /dev/null
+          fi
       - run: chmod +x gradlew
       - run: ./gradlew build --no-daemon
       - uses: actions/upload-artifact@v5
