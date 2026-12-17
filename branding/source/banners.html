@@ -252,11 +252,7 @@ const ASSETS = {
     r.append(iconImg(104));
     r.append(el("div", {style: "display:flex;flex-direction:column;align-items:flex-start;gap:11px;flex:1"},
       half(pixelText("BarelySorts", 7)),
-      el("div", {class: "tag", style: "font-size:16px"}, "Sort any inventory. ", el("b", {}, "One click.")),
-      el("div", {class: "meta", style: "gap:6px"},
-        el("span", {class: "pill on", style: "font-size:11px;padding:3px 9px"}, "NeoForge"),
-        el("span", {class: "pill", style: "font-size:11px;padding:3px 9px"}, "Client + server"),
-        el("span", {class: "pill", style: "font-size:11px;padding:3px 9px"}, "Open source"))));
+      el("div", {class: "tag", style: "font-size:21px"}, "Sort any inventory. ", el("b", {}, "One click."))));
     const p = miniRow(); p.style.cssText += ";zoom:.5;transform:rotate(-2deg)"; r.append(p);
   }],
   sort_strip: [800, 150, (r) => {
@@ -300,8 +296,8 @@ const ASSETS = {
     const grid = el("div", {style: "zoom:1.18;display:grid;grid-template-columns:repeat(3,auto);gap:50px 70px;justify-content:center;align-items:start"});
     for (const [k, t, d] of items) grid.append(el("div", {}, PANELS[k](), el("div", {class: "cap"}, el("b", {}, t), d)));
     grid.append(el("div", {style: "align-self:center"}, el("div", {class: "meta", style: "flex-direction:column;align-items:flex-start"},
-      el("span", {class: "pill on"}, "NeoForge"), el("span", {class: "pill"}, "Middle-click or R to sort"),
-      el("span", {class: "pill"}, "Server-safe sorting"), el("span", {class: "pill"}, "MIT license"))));
+      el("span", {class: "pill"}, "Middle-click or R to sort"),
+      el("span", {class: "pill"}, "Server-safe sorting"))));
     r.append(grid);
   }],
 };
