@@ -1,0 +1,47 @@
+folder: BarelySorts
+name: Barely Sorts
+discord: https://discord.gg/Z9xYPX2Q23
+wiki: https://itmecasey.com/wiki/barelysorts/
+summary: Sort any inventory with one click.
+intro: A sort button and a settings button on every chest, barrel and your own inventory. Stacks merge and line up the way you like,
+  and your hotbar stays where it is.
+sections:
+- header: features
+  title: Features
+  text: '- **Sort by** quantity, item name or mod name, in rows or columns.
+
+    - **Locks** for a whole inventory or single slots.
+
+    - **Void list** of items to delete as they arrive. Deleted items are gone for good.
+
+    - **Hotbar autofill** when a stack runs out or a tool breaks.
+
+    - **Mass delete:** hold X, click the slots, confirm.
+
+    - **Quick move:** Ctrl-click for one item, Shift-Ctrl-click for every item of that type.'
+- header: controls
+  title: Controls
+  text: '- Click the sort button, middle-click the inventory, or press **R** over it.
+
+    - The settings button opens that inventory''s sort options and locks.
+
+    - Every key can be rebound.'
+- header: settings
+  title: Compatibility
+  text: '- BEI, JEI, REI and EMI: drag items onto the void list
+
+    - Applied Energistics 2 screens are left alone
+
+    - ModJS scripting'
+faq:
+- - Does it sort my hotbar?
+  - No. The hotbar never sorts.
+- - Does it work on a server?
+  - Yes. Sorting is done by the server.
+- - Can I use it in my modpack?
+  - Yes.
+series: Barely
+related:
+- BarelyStorage
+- BarelyCrafting
+- BarelyGravestone
