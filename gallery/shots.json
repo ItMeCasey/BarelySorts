@@ -1,0 +1,103 @@
+{
+  "name": "Barely Sorts",
+  "jar": "neoforge-1.21.1/build/libs/barelysorts-neoforge-mc1.21.1-2026.*[0-9].jar",
+  "preset": "homestead",
+  "setup": [
+    {
+      "cmd": "gamerule doDaylightCycle false"
+    },
+    {
+      "cmd": "gamerule doWeatherCycle false"
+    },
+    {
+      "cmd": "gamerule doMobSpawning false"
+    },
+    {
+      "cmd": "gamerule announceAdvancements false"
+    },
+    {
+      "cmd": "time set 4200"
+    },
+    {
+      "cmd": "weather clear"
+    },
+    {
+      "cmd": "kill @e[type=!player]"
+    },
+    {
+      "cmd": "clear @s"
+    },
+    {
+      "cmd": "fill -2 -60 -5 2 -58 -3 minecraft:air"
+    },
+    {
+      "cmd": "setblock 0 -59 -5 minecraft:chest[facing=north]{Items:[{Slot:0b,id:\"minecraft:cobblestone\",count:12},{Slot:2b,id:\"minecraft:iron_ingot\",count:5},{Slot:3b,id:\"minecraft:oak_log\",count:31},{Slot:5b,id:\"minecraft:bread\",count:3},{Slot:7b,id:\"minecraft:diamond\",count:2},{Slot:8b,id:\"minecraft:cobblestone\",count:40},{Slot:10b,id:\"minecraft:oak_log\",count:9},{Slot:11b,id:\"minecraft:apple\",count:6},{Slot:13b,id:\"minecraft:iron_ingot\",count:21},{Slot:15b,id:\"minecraft:cobblestone\",count:7},{Slot:16b,id:\"minecraft:diamond\",count:9},{Slot:18b,id:\"minecraft:bread\",count:14},{Slot:20b,id:\"minecraft:oak_log\",count:18},{Slot:21b,id:\"minecraft:gold_ingot\",count:11},{Slot:23b,id:\"minecraft:apple\",count:19},{Slot:24b,id:\"minecraft:iron_ingot\",count:2},{Slot:26b,id:\"minecraft:gold_ingot\",count:4}]}"
+    },
+    {
+      "cmd": "setblock 0 -60 -5 minecraft:spruce_planks"
+    },
+    {
+      "hud": true
+    },
+    {
+      "cmd": "tp @s 0.5 -60 -7 0 14"
+    },
+    {
+      "gui_scale": 4
+    },
+    {
+      "wait": 40
+    }
+  ],
+  "shots": [
+    {
+      "file": "sorts_demo.gif",
+      "record": "demo",
+      "title": "One click, sorted",
+      "description": "Stacks merge and line up, in any chest, barrel or your own inventory.",
+      "zoom": 1.2,
+      "focus": [
+        0.36,
+        0.5
+      ],
+      "steps": [
+        {
+          "press": "key.use"
+        },
+        {
+          "wait": 15
+        },
+        {
+          "mouse": [
+            0.5,
+            0.33
+          ]
+        },
+        {
+          "wait": 10
+        },
+        {
+          "record": "demo"
+        },
+        {
+          "wait": 55
+        },
+        {
+          "key": 82
+        },
+        {
+          "wait": 85
+        },
+        {
+          "record": null
+        },
+        {
+          "close": true
+        },
+        {
+          "wait": 5
+        }
+      ]
+    }
+  ]
+}
