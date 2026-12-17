@@ -1,5 +1,7 @@
 # BarelySorts
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/Z9xYPX2Q23)
+
 Sorts inventories with the middle mouse button or the R key. Every inventory group gets two buttons: a sort glyph that
 sorts it, and a hamburger that opens its settings.
 
