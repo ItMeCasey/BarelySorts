@@ -1,5 +1,7 @@
 ![BarelySorts](https://raw.githubusercontent.com/ItMeCasey/BarelySorts/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/Z9xYPX2Q23)
+
 **Sort any inventory with one click: a sort button and a settings button on every chest, barrel and your own pack.**
 
 BarelySorts adds two small buttons to each storage inventory. Press the sort button, or middle-click or press a key over the group, and the items merge into full stacks and line up the way you like. Nothing else changes: your hotbar stays where it is, and crafting grids, furnaces and other machines are left alone.
