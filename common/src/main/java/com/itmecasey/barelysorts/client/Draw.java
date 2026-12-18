@@ -19,6 +19,9 @@ public interface Draw {
 
     void tooltip(Component text, int mouseX, int mouseY);
 
+    /** Draws a Barely Core widget (a button) where it stands, so its hover state, name tooltip and look come from Core. */
+    void widget(net.minecraft.client.gui.components.AbstractWidget widget, int mouseX, int mouseY);
+
     void push();
 
     void pop();

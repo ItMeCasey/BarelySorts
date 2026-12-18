@@ -84,4 +84,6 @@ repositories {
 }
 dependencies {
     modImplementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+    // Barely Core on Fabric 1.x needs the Energy API at run time (Fabric has no energy standard of its own).
+    modImplementation "teamreborn:energy:3.0.0"
 }

@@ -1,35 +1,64 @@
 package com.itmecasey.barelysorts.client;
 
-/** Two small icon buttons drawn by hand: a sort glyph (bars of falling length) and a hamburger (three bars). */
-public final class ButtonWidget {
-    public static final int SIZE = 8;
+import com.itmecasey.barelycore.api.client.widget.GlyphButton;
+import com.itmecasey.barelycore.api.gui.Glyph;
+import net.minecraft.network.chat.Component;
 
-    private static final int FRAME = 0xFF2E2A46;
-    private static final int FACE = 0xFF1A1830;
-    private static final int HOVER_FACE = 0xFF2E2A46;
-    private static final int ICON = 0xFFF2B33D;
+/**
+ * The three small buttons on every inventory group, made of Barely Core's glyph button and Core's glyphs: sort, the
+ * group menu and the settings. Core draws them and shows the name when the pointer rests on one; clicks are decided
+ * by {@link ScreenActions}, which knows where the group is.
+ */
+public final class ButtonWidget {
+    public static final int SIZE = GlyphButton.SIZE;
+
+    private static GlyphButton sort;
+    private static GlyphButton menu;
+    private static GlyphButton settings;
 
     private ButtonWidget() {
     }
 
-    public static void drawSort(Draw g, int x, int y, boolean hovered) {
-        frame(g, x, y, hovered);
-        int[] widths = {6, 4, 2};
-        for (int i = 0; i < widths.length; i++) {
-            g.fill(x + 1, y + 1 + i * 2, x + 1 + widths[i], y + 2 + i * 2, ICON);
+    private static GlyphButton sort() {
+        if (sort == null) {
+            sort = GlyphButton.plain(0, 0, SIZE, Glyph.SORT, () -> false, () -> {
+            }, Component.literal("Sort"));
         }
+        return sort;
     }
 
-    public static void drawMenu(Draw g, int x, int y, boolean hovered) {
-        frame(g, x, y, hovered);
-        for (int i = 0; i < 3; i++) {
-            g.fill(x + 1, y + 1 + i * 2, x + SIZE - 1, y + 2 + i * 2, ICON);
+    private static GlyphButton menu() {
+        if (menu == null) {
+            menu = GlyphButton.plain(0, 0, SIZE, Glyph.MENU, () -> false, () -> {
+            }, Component.literal("Menu"));
         }
+        return menu;
     }
 
-    private static void frame(Draw g, int x, int y, boolean hovered) {
-        g.fill(x - 1, y - 1, x + SIZE + 1, y + SIZE + 1, FRAME);
-        g.fill(x, y, x + SIZE, y + SIZE, hovered ? HOVER_FACE : FACE);
+    private static GlyphButton settings() {
+        if (settings == null) {
+            settings = GlyphButton.plain(0, 0, SIZE, Glyph.SETTINGS, () -> false, () -> {
+            }, Component.literal("Settings"));
+        }
+        return settings;
+    }
+
+    public static void drawSort(Draw g, int x, int y, double mouseX, double mouseY) {
+        place(g, sort(), x, y, mouseX, mouseY);
+    }
+
+    public static void drawMenu(Draw g, int x, int y, double mouseX, double mouseY) {
+        place(g, menu(), x, y, mouseX, mouseY);
+    }
+
+    public static void drawSettings(Draw g, int x, int y, double mouseX, double mouseY) {
+        place(g, settings(), x, y, mouseX, mouseY);
+    }
+
+    private static void place(Draw g, GlyphButton button, int x, int y, double mouseX, double mouseY) {
+        button.setX(x);
+        button.setY(y);
+        g.widget(button, (int) mouseX, (int) mouseY);
     }
 
     public static boolean inside(double mouseX, double mouseY, int x, int y) {

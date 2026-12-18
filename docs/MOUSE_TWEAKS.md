@@ -15,7 +15,9 @@ Barely Sorts moves items with the mouse on any inventory screen: your inventory,
 
 ## Settings
 
-Section `tweaks` in `config/barelysorts-client.toml` (also in the in-game config screen where the loader has one). Every feature is on by default.
+Every setting is in the settings screen: the gear button above each inventory group opens it, and so does the mod list's Config button where the loader has one. The screen is Barely Core's, with a section for Sorting, Autofill, Tweaks and Display. Changes are saved at once in `config/barelysorts.toml`.
+
+Section `tweaks` (all on by default):
 
 | Option | Values | Meaning |
 |---|---|---|
@@ -26,19 +28,16 @@ Section `tweaks` in `config/barelysorts-client.toml` (also in the in-game config
 | `wheelTweak` | true / false | Wheel. |
 | `ctrlClickRestock` | true / false | Ctrl + click. |
 | `ctrlShiftClickMoveAll` | true / false | Ctrl + Shift + click. |
-| `debug` | true / false | Off by default. Writes one log line per press, drag start, slot handled and drag end, to show what happened. |
 | `wheelScrollDirection` | NORMAL, INVERTED, POSITION_AWARE, POSITION_AWARE_INVERTED | NORMAL: scroll down moves items out, up brings them in. INVERTED: the reverse. POSITION_AWARE: scrolling down moves items down the screen and up moves them up. POSITION_AWARE_INVERTED: the reverse of that. |
 | `wheelSearchOrder` | FIRST_TO_LAST, LAST_TO_FIRST | The order slots are searched for a stack to take from or a place to put an item. |
 | `scrollItemScaling` | ALWAYS_ONE, PROPORTIONAL | ALWAYS_ONE: one item per wheel event. PROPORTIONAL: as many items as the scroll amount. |
+| `debug` | true / false | Off by default. Writes one log line per press, drag start, slot handled and drag end. |
 
-## Other mods
-
-- When the Mouse Tweaks mod is installed, these tweaks switch themselves off and one line is written to the log.
-- A mod can turn the tweaks off for its own screen with `BarelySortsApi.noMouseTweaks(match)`, where the match is a menu type id, a screen or menu class name, or a pattern with a leading or trailing `*`. It takes plain strings, so it can be called through reflection.
+Other sections: `sorting` (`inventoryMethod`, `inventoryKey`, `containerMethod`, `containerKey`), `autofill` (`swapToolAtOneDurability`) and `display` (`sortButton`, `groupMenuButton`, `settingsButton`). Locked slots and per container sort choices are not settings; they are kept in `config/barelysorts-locks.json`. An older `barelysorts-client.toml` is imported once and renamed to `.back`.
 
 ## In game
 
-The settings popup (the button beside Sort) has a "Mouse tweaks" row that switches the master setting on and off, and a "Wheel" row that steps through the wheel directions. Every other option is in `config/barelysorts-client.toml`, and in the config screen on loaders that have one.
+The group menu (the button on the right) keeps the per group choices: sort method and key for this container, locked slots, and the void list.
 
 ## Screens
 

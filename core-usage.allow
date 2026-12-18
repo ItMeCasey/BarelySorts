@@ -1,0 +1,4 @@
+# Files that name a loader or game type on purpose. Each line: <path glob> <rule id> <reason>
+version-*/src/rei/** menu REI plugin: implements REI's own plugin API so items can be dragged onto the void panel; it is not a Barely Sorts menu
+version-*/src/rei/** screen REI plugin: answers REI's question about which screens it may cover; it draws no screen
+version-*/src/main/java/**/SortNetwork.java network The one packet is declared with the game's payload type because BarelyCorePayloads takes it; sending and receiving go through Core

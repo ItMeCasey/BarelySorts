@@ -44,6 +44,11 @@ public final class DrawImpl implements Draw {
     }
 
     @Override
+    public void widget(net.minecraft.client.gui.components.AbstractWidget widget, int mouseX, int mouseY) {
+        widget.extractRenderState(g, mouseX, mouseY, 0f);
+    }
+
+    @Override
     public void push() {
         g.pose().pushMatrix();
     }

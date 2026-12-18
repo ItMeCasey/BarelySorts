@@ -2,6 +2,8 @@
 
 ## Unreleased (every Minecraft version and loader: Forge, NeoForge and Fabric)
 
+- Built on Barely Core (required, 2026.12.8 or later): settings, the sort packet, key mappings and server events go through Core on every loader and version. The three buttons on each inventory group are Core glyph buttons, and the gear opens a full settings screen built by Core (Sorting, Autofill, Tweaks, Display). Settings are now in `config/barelysorts.toml`; an older `barelysorts-client.toml` is imported once and renamed to `.back`, and locked slots move to `config/barelysorts-locks.json`.
+
 - Mouse tweaks, built in. Right-drag with a stack on the cursor puts one item in each slot crossed. Left-drag with a stack on the cursor gathers the same item into it. Shift+left-drag quick-moves every slot crossed. The wheel moves one item out of the slot under the mouse (scroll down) or brings one of the same kind in (scroll up), with options for direction, search order and items per notch. Crafting results and other output slots are left alone. Works in the creative inventory tab.
 - Ctrl+click moves the clicked stack into stacks of the same item the other inventory already has, and never into an empty slot; nothing moves when there is no match. Ctrl+Shift+click moves every item of that type to the other inventory. These replace the older Ctrl-click (one item) and Ctrl+Shift-click moves on builds that have the tweaks.
 - Every move is an ordinary container click, so it works on any server, and locks and the void list apply as usual.

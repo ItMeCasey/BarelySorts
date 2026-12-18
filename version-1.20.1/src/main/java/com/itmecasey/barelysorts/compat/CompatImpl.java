@@ -58,6 +58,7 @@ public final class CompatImpl implements Compat.Api {
     @Override
     public KeyMapping newKey(String name, boolean mouse, int code) {
         InputConstants.Type type = mouse ? InputConstants.Type.MOUSE : InputConstants.Type.KEYSYM;
+        // core-bypass: BarelyCoreClient.keyMapping takes a ready KeyMapping, and its category type is different in every version
         return new KeyMapping(name, type, code, "key.categories.barelysorts");
     }
 

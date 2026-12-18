@@ -1,9 +1,9 @@
 package com.itmecasey.barelysorts.client;
 
 import com.itmecasey.barelysorts.GroupSettings;
-import com.itmecasey.barelysorts.tweaks.TweakConfig;
-import com.itmecasey.barelysorts.tweaks.TweakSettings;
-import com.itmecasey.barelysorts.tweaks.WheelDirection;
+import com.itmecasey.barelycore.api.client.BarelyCoreClient;
+import com.itmecasey.barelycore.api.client.widget.TextButton;
+import com.itmecasey.barelysorts.config.CoreSettings;
 import com.itmecasey.barelysorts.Compat;
 import com.itmecasey.barelysorts.Platform;
 import com.itmecasey.barelysorts.Sorter;
@@ -40,7 +40,7 @@ public final class ScreenActions {
     /** The left button is 0 in older versions and 1 in 26.3, so read it from the game. */
     private static final int LEFT_BUTTON = InputConstants.MOUSE_BUTTON_LEFT;
 
-    private static final int ROW_HEIGHT = 12;
+    private static final int ROW_HEIGHT = TextButton.HEIGHT;
     private static final int ROW_PADDING = 6;
     /** Where the popup text's top sits inside its row, in pixels. Tuned by eye against the row highlight. */
     private static final int ROW_TEXT_OFFSET = 4;
@@ -67,7 +67,7 @@ public final class ScreenActions {
     private static final int DIALOG_COLUMNS = 9;
     private static final int DIALOG_MAX_SHOWN = 27;
     private static final int BUTTON_WIDTH = 56;
-    private static final int BUTTON_HEIGHT = 14;
+    private static final int BUTTON_HEIGHT = TextButton.HEIGHT;
 
     /** Row indexes in the popup. The player group has one more row, for the tool swap setting. */
     private static final int ROW_METHOD = 0;
@@ -135,14 +135,14 @@ public final class ScreenActions {
         drawAllLocks(graphics, screen);
         String tooltip = null;
         for (Group group : Group.of(screen)) {
-            boolean sortHover = ButtonWidget.inside(mouseX, mouseY, group.sortButtonX(), group.sortButtonY());
-            boolean menuHover = ButtonWidget.inside(mouseX, mouseY, group.menuButtonX(), group.menuButtonY());
-            ButtonWidget.drawSort(graphics, group.sortButtonX(), group.sortButtonY(), sortHover);
-            ButtonWidget.drawMenu(graphics, group.menuButtonX(), group.menuButtonY(), menuHover);
-            if (sortHover) {
-                tooltip = "Sort";
-            } else if (menuHover) {
-                tooltip = "Settings";
+            if (CoreSettings.showSortButton()) {
+                ButtonWidget.drawSort(graphics, group.sortButtonX(), group.sortButtonY(), mouseX, mouseY);
+            }
+            if (CoreSettings.showGroupButton()) {
+                ButtonWidget.drawMenu(graphics, group.menuButtonX(), group.menuButtonY(), mouseX, mouseY);
+            }
+            if (CoreSettings.showSettingsButton()) {
+                ButtonWidget.drawSettings(graphics, group.settingsButtonX(), group.settingsButtonY(), mouseX, mouseY);
             }
             drawMarked(graphics, screen, group);
             if (isPopupOpen(screen, group)) {
@@ -156,7 +156,7 @@ public final class ScreenActions {
             renderConfirm(graphics, screen, mouseX, mouseY);
         }
         graphics.pop();
-        // Tooltips are for the two buttons and the void list's items only. The popup rows have none.
+        // The buttons show their own name (Barely Core); this is only for the void list's items.
         if (tooltip != null && confirmScreen != screen) {
             graphics.tooltip(Component.literal(tooltip), (int) mouseX, (int) mouseY);
         }
@@ -255,12 +255,19 @@ public final class ScreenActions {
             }
         }
         for (Group group : Group.of(screen)) {
-            if (button == LEFT_BUTTON
+            if (button == LEFT_BUTTON && CoreSettings.showSettingsButton()
+                    && ButtonWidget.inside(mouseX, mouseY, group.settingsButtonX(), group.settingsButtonY())) {
+                closePopup();
+                ScreenOpener.open(BarelyCoreClient.createConfigScreen(CoreSettings.MOD_ID, screen));
+                return true;
+            }
+            if (button == LEFT_BUTTON && CoreSettings.showGroupButton()
                     && ButtonWidget.inside(mouseX, mouseY, group.menuButtonX(), group.menuButtonY())) {
                 togglePopup(screen, group);
                 return true;
             }
-            if (button == LEFT_BUTTON && ButtonWidget.inside(mouseX, mouseY, group.sortButtonX(), group.sortButtonY())) {
+            if (button == LEFT_BUTTON && CoreSettings.showSortButton()
+                    && ButtonWidget.inside(mouseX, mouseY, group.sortButtonX(), group.sortButtonY())) {
                 closePopup();
                 sort(screen, group);
                 return true;
@@ -536,12 +543,21 @@ public final class ScreenActions {
         drawButton(g, font, x, y, BUTTON_WIDTH, label, color, mouseX, mouseY);
     }
 
+    /** A text button made of Barely Core's, one per label. */
+    private static final Map<String, TextButton> TEXT_BUTTONS = new HashMap<>();
+
     private static void drawButton(Draw g, Font font, int x, int y, int width, String label, int color,
                                    double mouseX, double mouseY) {
-        boolean hover = inside(mouseX, mouseY, x, y, width, BUTTON_HEIGHT);
-        g.fill(x - 1, y - 1, x + width + 1, y + BUTTON_HEIGHT + 1, color);
-        g.fill(x, y, x + width, y + BUTTON_HEIGHT, hover ? HOVER_FACE : FACE);
-        g.centeredText(small(label), x + width / 2, y + 3, color);
+        textButton(g, label, x, y, width, mouseX, mouseY);
+    }
+
+    private static void textButton(Draw g, String label, int x, int y, int width, double mouseX, double mouseY) {
+        TextButton button = TEXT_BUTTONS.computeIfAbsent(label, l -> new TextButton(0, 0, width, Component.literal(l), () -> {
+        }));
+        button.setX(x);
+        button.setY(y);
+        button.setWidth(width);
+        g.widget(button, (int) mouseX, (int) mouseY);
     }
 
     private static boolean inside(double mouseX, double mouseY, int x, int y, int width, int height) {
@@ -691,7 +707,7 @@ public final class ScreenActions {
         Font font = Minecraft.getInstance().font;
         int widest = 0;
         for (String label : labels(group)) {
-            widest = Math.max(widest, font.width(small(label)));
+            widest = Math.max(widest, font.width(Component.literal(label)));
         }
         return Math.max(MIN_POPUP_WIDTH, widest + ROW_PADDING * 2);
     }
@@ -707,7 +723,7 @@ public final class ScreenActions {
 
     /** The player group has five rows (it has the tool swap setting); the others have four. The void list is last. */
     private static int rowCount(Group group) {
-        return (Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 5 : 4) + 2;
+        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 5 : 4;
     }
 
     private static int popupHeight(Group group) {
@@ -732,14 +748,7 @@ public final class ScreenActions {
         g.fill(left, top, left + width, top + popupHeight(group), FACE);
 
         for (int row = 0; row < labels.size(); row++) {
-            int rowTop = top + 2 + row * ROW_HEIGHT;
-            boolean hover = mouseX >= left && mouseX < left + width
-                    && mouseY >= rowTop && mouseY < rowTop + ROW_HEIGHT;
-            if (hover) {
-                g.fill(left + 1, rowTop, left + width - 1, rowTop + ROW_HEIGHT, HOVER_FACE);
-            }
-            // Left-aligned. The pixel font sits high in its line box, so it is nudged down to center on the row.
-            g.text(small(labels.get(row)), left + ROW_PADDING, rowTop + ROW_TEXT_OFFSET, TEXT);
+            textButton(g, labels.get(row), left + 1, top + 2 + row * ROW_HEIGHT, width - 2, mouseX, mouseY);
         }
     }
 
@@ -750,39 +759,11 @@ public final class ScreenActions {
         if (Sorter.GROUP_PLAYER.equals(group.settingsKey())) {
             labels.add(toolsLabel(settings));
         }
-        TweakConfig tweaks = TweakSettings.get();
-        labels.add("Mouse tweaks: " + (tweaks.enabled() ? "On" : "Off"));
-        labels.add("Wheel: " + wheelLabel(tweaks.wheelScrollDirection()));
         labels.add("Void: " + VoidLists.get(group.settingsKey()).size());
         return labels;
     }
 
-    private static String wheelLabel(WheelDirection d) {
-        return switch (d) {
-            case NORMAL -> "Normal";
-            case INVERTED -> "Inverted";
-            case POSITION_AWARE -> "Position aware";
-            case POSITION_AWARE_INVERTED -> "Position aware inverted";
-        };
-    }
-
     private static void toggle(Group group, int row) {
-        int fromEnd = rowCount(group) - row;
-        if (fromEnd == 3) {
-            TweakConfig t = TweakSettings.get();
-            TweakSettings.update(new TweakConfig(!t.enabled(), t.rmbTweak(), t.lmbTweakWithItem(), t.lmbTweakWithoutItem(),
-                    t.wheelTweak(), t.ctrlClickRestock(), t.ctrlShiftClickMoveAll(), t.wheelScrollDirection(),
-                    t.wheelSearchOrder(), t.scrollItemScaling()));
-            return;
-        }
-        if (fromEnd == 2) {
-            TweakConfig t = TweakSettings.get();
-            WheelDirection[] all = WheelDirection.values();
-            TweakSettings.update(new TweakConfig(t.enabled(), t.rmbTweak(), t.lmbTweakWithItem(), t.lmbTweakWithoutItem(),
-                    t.wheelTweak(), t.ctrlClickRestock(), t.ctrlShiftClickMoveAll(),
-                    all[(t.wheelScrollDirection().ordinal() + 1) % all.length], t.wheelSearchOrder(), t.scrollItemScaling()));
-            return;
-        }
         GroupSettings settings = ClientSettings.get(group.settingsKey());
         switch (row) {
             case ROW_METHOD -> ClientSettings.put(group.settingsKey(), settings.withMethod(settings.method().next()));

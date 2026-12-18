@@ -118,6 +118,10 @@ public final class Tour {
             voidTour(server, pos);
             return;
         }
+        if ("settings".equals(System.getenv("BS_TOUR_PART"))) {
+            settingsTour(server, pos);
+            return;
+        }
         if ("tweaks".equals(System.getenv("BS_TOUR_PART"))) {
             tweaksTour(server, pos);
             return;
@@ -533,6 +537,66 @@ public final class Tour {
             throw new IllegalStateException(e);
         }
         throw new IllegalStateException("no container click method");
+    }
+
+    // ---- Buttons and the settings screen. Run alone with BS_TOUR_PART=settings ----
+
+    private static void settingsTour(MinecraftServer server, int[] pos) throws Exception {
+        String at = pos[0] + " " + pos[1] + " " + pos[2];
+        command("setblock " + at + " minecraft:chest");
+        command("item replace block " + at + " container.0 with minecraft:cobblestone 10");
+        command("item replace entity @p container.9 with minecraft:cobblestone 20");
+        Thread.sleep(800);
+        openChest(server, pos);
+        shot("settings_buttons");
+        Group chest = group("container");
+        check("the container group has the sort, menu and settings buttons side by side",
+                chest.settingsButtonX() < chest.sortButtonX() && chest.sortButtonX() < chest.menuButtonX());
+
+        // The sort button is a Barely Core glyph button: one click sorts the chest.
+        click(chest, true);
+        Thread.sleep(500);
+        check("sort button still sorts", chestCount(server, pos, "cobblestone") == 10);
+
+        // The menu button opens the group popup, a second click closes it.
+        click(chest, false);
+        Thread.sleep(300);
+        shot("settings_popup");
+        click(chest, false);
+        Thread.sleep(300);
+
+        // The settings button opens Barely Core's settings screen.
+        clickGui(chest.settingsButtonX() + 6, chest.settingsButtonY() + 6, LEFT);
+        Thread.sleep(1200);
+        Object current = currentScreen();
+        String name = current == null ? "null" : current.getClass().getName();
+        log("screen after settings click: " + name);
+        check("settings button opens a Barely Core screen", name.startsWith("com.itmecasey.barelycore."));
+        shot("settings_screen");
+        var entries = com.itmecasey.barelycore.api.config.BarelyCoreConfigs.entries("barelysorts");
+        java.util.Set<String> sections = new java.util.TreeSet<>();
+        entries.forEach(e -> sections.add(String.join(".", e.path())));
+        log("settings sections: " + sections + " values=" + entries.size());
+        check("every setting is listed (sorting, autofill, tweaks, display)", entries.size() >= 19
+                && sections.containsAll(java.util.List.of("sorting", "autofill", "tweaks", "display")));
+
+        // Changing a value through the screen's own entries is live: the tweak reads it at once.
+        for (var e : entries) {
+            if (e.name().equals("wheelTweak")) {
+                e.set(false);
+            }
+        }
+        Thread.sleep(300);
+        check("a changed setting is live", !com.itmecasey.barelysorts.tweaks.TweakSettings.get().wheelTweak());
+        for (var e : entries) {
+            if (e.name().equals("wheelTweak")) {
+                e.set(true);
+            }
+        }
+        Thread.sleep(1500);
+        check("and back", com.itmecasey.barelysorts.tweaks.TweakSettings.get().wheelTweak());
+        onClient(() -> setScreen(null));
+        log("SETTINGS DONE failures=" + failures);
     }
 
     // ---- Mouse tweaks. Run alone with BS_TOUR_PART=tweaks. Calls the handlers directly; never the real mouse or keys ----
