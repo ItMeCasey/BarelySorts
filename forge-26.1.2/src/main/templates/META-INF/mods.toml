@@ -22,3 +22,10 @@ mandatory = true
 versionRange = "[26.1.2,26.2)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "barelycore"
+mandatory = true
+versionRange = "[${barelycore_version},)"
+ordering = "AFTER"
+side = "BOTH"

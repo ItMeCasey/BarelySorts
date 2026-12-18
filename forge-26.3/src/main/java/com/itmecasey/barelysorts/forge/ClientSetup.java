@@ -1,13 +1,9 @@
 package com.itmecasey.barelysorts.forge;
 
 import com.itmecasey.barelysorts.Platform;
-import com.itmecasey.barelysorts.client.AutofillSync;
-import com.itmecasey.barelysorts.client.KeyBindings;
 import com.itmecasey.barelysorts.client.ScreenActions;
 import com.itmecasey.barelysorts.compat.DrawImpl;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ContainerScreenEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
@@ -21,8 +17,10 @@ final class ClientSetup {
     private ClientSetup() {
     }
 
+    // core-bypass: Barely Core has no events for other mods' screens (draw, mouse, scroll, key on any container screen)
     static void install(BusGroup modBus) {
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        com.itmecasey.barelysorts.client.ClientHooks.install();
         installTweaks();
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
@@ -35,12 +33,6 @@ final class ClientSetup {
                 return com.itmecasey.barelysorts.compat.GuiPosition.top(screen);
             }
         });
-
-        RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent e) ->
-                KeyBindings.all().forEach(e::register));
-
-        ClientPlayerNetworkEvent.LoggingIn.BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) ->
-                AutofillSync.sendSaved());
 
         // The container Foreground event fires before the game queues its tooltip, so tooltips stay on top. It runs
         // inside the translated container pose, so move back to screen coordinates for the shared code.

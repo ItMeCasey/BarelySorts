@@ -26,6 +26,14 @@ public final class KeyBindings {
     public static final KeyMapping SORT_CLICK =
             Compat.newKey("key.barelysorts.sort_click", true, InputConstants.MOUSE_BUTTON_MIDDLE);
 
+    /** Registers the key mappings through Barely Core; nothing happens on a press (the screens read the keys themselves). */
+    public static void register() {
+        for (KeyMapping mapping : all()) {
+            com.itmecasey.barelycore.api.client.BarelyCoreClient.keyMapping(mapping, minecraft -> {
+            });
+        }
+    }
+
     public static List<KeyMapping> all() {
         return List.of(SORT, MARK, SORT_CLICK);
     }

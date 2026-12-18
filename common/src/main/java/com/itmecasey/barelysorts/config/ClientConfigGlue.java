@@ -74,12 +74,11 @@ public final class ClientConfigGlue {
     }
 
     private static void finishMigration(LegacyImport.Result imported, SettingsCodec.Flat expected) {
-        Path toml = configDir.resolve(SettingsSchema.FILE_NAME);
         Path original = configDir.resolve(SettingsSchema.LEGACY_FILE_NAME);
         try {
-            SettingsCodec.Flat onDisk = Toml.read(Files.readString(toml));
+            SettingsCodec.Flat onDisk = reader.get();
             if (!onDisk.equals(expected)) {
-                Log.warn("Barely Sorts: the new " + toml + " does not hold the imported values; "
+                Log.warn("Barely Sorts: the new config does not hold the imported values; "
                         + original + " stays where it is");
                 return;
             }
@@ -101,7 +100,7 @@ public final class ClientConfigGlue {
                 return;
             }
             Files.delete(original);
-            Log.info("Barely Sorts: migrated " + original + " to " + toml + "; the old file is now " + backup);
+            Log.info("Barely Sorts: migrated " + original + " to the Barely Sorts config; the old file is now " + backup);
         } catch (IOException | RuntimeException e) {
             Log.warn("Barely Sorts: could not finish moving " + original + " to a backup, it stays where it is: " + e);
         }
@@ -116,49 +115,4 @@ public final class ClientConfigGlue {
         return candidate;
     }
 
-    /**
-     * For loaders without a config system (Fabric): keeps the same {@code barelysorts-client.toml} by reading and
-     * writing it directly, then loads it. A file that is missing or unreadable gives the defaults.
-     */
-    public static void installFile(Path configDir) {
-        Path file = configDir.resolve(SettingsSchema.FILE_NAME);
-        install(configDir, () -> {
-            try {
-                return Files.isRegularFile(file) ? Toml.read(Files.readString(file)) : SettingsCodec.Flat.defaults();
-            } catch (IOException | RuntimeException e) {
-                return SettingsCodec.Flat.defaults();
-            }
-        }, flat -> {
-            try {
-                Toml.save(file, flat);
-            } catch (IOException e) {
-                // Settings still work for this session; they just will not survive a restart.
-            }
-        });
-        loaded();
-        // The mouse tweak settings live in the same file, in their own [tweaks] section.
-        String text = "";
-        try {
-            text = Files.isRegularFile(file) ? Files.readString(file) : "";
-        } catch (IOException | RuntimeException e) {
-            text = "";
-        }
-        com.itmecasey.barelysorts.tweaks.TweakSettings.set(Toml.readTweaks(text));
-        com.itmecasey.barelysorts.tweaks.TweakSettings.setDebug(Toml.readDebug(text));
-        com.itmecasey.barelysorts.tweaks.TweakSettings.setStore(t -> {
-            try {
-                Toml.save(file, Toml.read(Files.isRegularFile(file) ? Files.readString(file) : ""), t);
-            } catch (IOException | RuntimeException e) {
-                // The setting still holds for this session.
-            }
-        });
-        if (Files.exists(file) && !text.contains("[" + com.itmecasey.barelysorts.tweaks.TweakConfig.SECTION + "]")) {
-            // An older file: add the new section without touching the rest.
-            ClientSettings.put(SettingsCodec.PLAYER_KEY, ClientSettings.get(SettingsCodec.PLAYER_KEY));
-        }
-        if (!Files.exists(file)) {
-            // First run: write the file with its comments so it can be edited by hand.
-            ClientSettings.put(SettingsCodec.PLAYER_KEY, ClientSettings.get(SettingsCodec.PLAYER_KEY));
-        }
-    }
 }

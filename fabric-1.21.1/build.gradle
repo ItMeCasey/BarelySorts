@@ -47,7 +47,7 @@ processResources {
     inputs.property 'version', mod_version
     inputs.property 'minecraft', minecraft_version
     filesMatching('fabric.mod.json') {
-        expand 'version': mod_version, 'minecraft': minecraft_version, 'mod_name': mod_name,
+        expand 'barelycore': barelycore_version, 'version': mod_version, 'minecraft': minecraft_version, 'mod_name': mod_name,
                'mod_license': mod_license, 'mod_authors': mod_authors, 'mod_description': mod_description
     }
 }
@@ -68,3 +68,19 @@ dependencies {
 sourceSets.main.java.srcDir '../version-1.21.1/src/jei/java'
 sourceSets.main.java.srcDir '../version-1.21.1/src/rei/java'
 sourceSets.main.java.srcDir '../version-1.21.1/src/emi/java'
+
+// Barely Core: the shared library every Barely mod builds on (config, packets, keys, widgets, glyphs).
+repositories {
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+}
+dependencies {
+    modImplementation "com.itmecasey:barelycore:${minecraft_version}-fabric-${barelycore_version}"
+}

@@ -12,6 +12,7 @@ final class NeoForgeClientSetup {
 
     static void install() {
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        com.itmecasey.barelysorts.client.ClientHooks.install();
         com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.neoforged.fml.ModList.get()
                 .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
         Platform.setGuiOrigin(new Platform.GuiOrigin() {

@@ -12,6 +12,7 @@ final class NeoForgeClientSetup {
 
     static void install() {
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        com.itmecasey.barelysorts.client.ClientHooks.install();
         installTweaks();
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override

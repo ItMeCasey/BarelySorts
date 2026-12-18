@@ -63,7 +63,7 @@ dependencies {
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [
         minecraft_version: minecraft_version, forge_version: forge_version,
-        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        barelycore_version: barelycore_version, mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
         mod_authors: mod_authors, mod_description: mod_description,
     ]
     inputs.properties replaceProperties
@@ -84,3 +84,19 @@ dependencies {
     if (devMods.contains("jei") || devMods.contains("all")) runtimeOnly fg.deobf("curse.maven:jei-238222:9393325")
 }
 sourceSets.main.java.srcDir '../version-1.21.1/src/jei/java'
+
+// Barely Core: the shared library every Barely mod builds on (config, packets, keys, widgets, glyphs).
+repositories {
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+}
+dependencies {
+    implementation "com.itmecasey:barelycore:${minecraft_version}-forge-${barelycore_version}"
+}

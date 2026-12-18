@@ -106,6 +106,18 @@ public final class Autofill {
         SNAPSHOTS.put(player.getUUID(), copyHotbar(inventory));
     }
 
+    /** Forgets every player who is no longer online (there is no logout hook in Barely Core, so this runs every few seconds). */
+    public static void retainOnly(Set<UUID> online) {
+        Set<UUID> known = new java.util.HashSet<>(SNAPSHOTS.keySet());
+        known.addAll(SETTINGS.keySet());
+        known.addAll(MANUAL.keySet());
+        for (UUID id : known) {
+            if (!online.contains(id)) {
+                forget(id);
+            }
+        }
+    }
+
     public static void forget(UUID player) {
         SNAPSHOTS.remove(player);
         SETTINGS.remove(player);
