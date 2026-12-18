@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-11
+Updated: 2026-12-17
 Summary: The void list is released as beta on every Minecraft version; the 2026.12.3 file for 1.20.1 still needs its NeoForge tag on CurseForge.
 Spend: none
 
@@ -79,3 +79,14 @@ Spend: none
 - [x] Branding: icon, banners, CurseForge description and listing kit (w:2)
 - [x] Compatibility standard: no content to show in viewers or overlays; viewer drag onto the void list is the one integration (docs/COMPATIBILITY.md) (w:1)
 - [x] Wiki (9 pages) written, deployed and checked live at itmecasey.com/wiki/barelysorts (w:2)
+
+## Mouse tweaks (unreleased, Minecraft 26.3 first)
+- [x] Plan written and approved (docs/MOUSE_TWEAKS_PLAN.md) (w:1)
+- [x] Pure tweak logic in common with 32 unit tests: drag path, distribute, gather, shift quick move, wheel (direction, search order, scaling), Ctrl+click restock with and without a match, Ctrl+Shift+click move all, output slots, locks, full target, self-off (w:4)
+- [x] Client driver and 26.3 glue (container clicks through the screen's slotClicked; 26.3 mouse button numbers handled per version); Forge and NeoForge 26.3 events, config section `tweaks`, opt-out through BarelySortsApi (w:4)
+- [x] Headless client tour part `tweaks` on NeoForge 26.3 drives every feature through the handlers: 19 checks pass, no real mouse or keys (w:3)
+- [x] Docs: docs/MOUSE_TWEAKS.md and CHANGELOG (w:1)
+- [~] Forge 26.3 compiles; its client run and Fabric 26.3 (no scroll or config wiring yet) not done (w:2)
+- [ ] Settings screen rows (the sort popup is per group; the NeoForge config screen lists the options) (w:1)
+- [ ] Port the glue to 1.20.1, 1.21.1, 26.1.2, 26.2 (button numbers and click method per version) (w:3)
+- [ ] Casey plays it; viewer drags (BEI, JEI, REI, EMI) and Barely Crafting, Storage, Thorough Chests screens checked (w:2)

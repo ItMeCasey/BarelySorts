@@ -118,7 +118,12 @@ public final class ScreenActions {
 
     public static void render(AbstractContainerScreen<?> screen, Draw graphics, double mouseX, double mouseY) {
         updateMarking(screen);
-        updateShiftDrag(screen, mouseX, mouseY);
+        if (confirmScreen == null && popupScreen != screen && selectScreen != screen && voidScreen != screen
+                && MouseTweaks.handles(screen)) {
+            MouseTweaks.onFrame(screen, mouseX, mouseY);
+        } else {
+            updateShiftDrag(screen, mouseX, mouseY);
+        }
         syncContainerVoid(screen);
 
         // Everything below is drawn above the item stacks, which the game draws higher than plain fills.
@@ -212,11 +217,19 @@ public final class ScreenActions {
                 }
             }
         }
+        // Mouse tweaks (when on) own every Ctrl and Shift click move, drag and wheel move, sent as plain container clicks.
+        if (MouseTweaks.handles(screen)) {
+            boolean used = !isXDown()
+                    && MouseTweaks.onPress(screen, mouseX, mouseY, button, KeyBindings.ctrlDown(), KeyBindings.shiftDown());
+            if (used) {
+                return true;
+            }
+        }
         // Ctrl-click moves one item (Ctrl+Shift moves every item of that type). Shift-click moves the stack, as usual.
         // Output slots (crafting results and the like) are left to the game, which crafts the whole stack on
         // Shift-click and has its own rules for Ctrl-click. Our quick move cannot take items out of them.
         Slot hovered = slotUnder(screen, mouseX, mouseY);
-        if (button == LEFT_BUTTON && hovered != null && !Sorter.isOutputSlot(hovered)
+        if (button == LEFT_BUTTON && hovered != null && !Sorter.isOutputSlot(hovered) && !MouseTweaks.handles(screen)
                 && (KeyBindings.ctrlDown() || KeyBindings.shiftDown())) {
             boolean ctrl = KeyBindings.ctrlDown();
             boolean shift = KeyBindings.shiftDown();
@@ -259,8 +272,16 @@ public final class ScreenActions {
         return false;
     }
 
+    /** The wheel turned over a container screen. Returns true when a tweak moved items, so the loader can cancel it. */
+    public static boolean mouseScrolled(AbstractContainerScreen<?> screen, double mouseX, double mouseY, double scrollY) {
+        return confirmScreen != screen && MouseTweaks.onScroll(screen, mouseX, mouseY, scrollY);
+    }
+
     /** Returns true when the release belongs to a click the void panel used, so the loader can cancel it. */
     public static boolean mouseReleased(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
+        if (MouseTweaks.onRelease(button)) {
+            return true;
+        }
         if (button != LEFT_BUTTON || !swallowRelease) {
             return false;
         }
@@ -353,7 +374,7 @@ public final class ScreenActions {
     }
 
     /** Menu indexes of every locked slot on the screen, from both the player and the container side. */
-    private static Set<Integer> lockedMenuSlots(AbstractContainerScreen<?> screen) {
+    static Set<Integer> lockedMenuSlots(AbstractContainerScreen<?> screen) {
         var inventory = Minecraft.getInstance().player.getInventory();
         GroupSettings playerSettings = ClientSettings.get(Sorter.GROUP_PLAYER);
         GroupSettings containerSettings = ClientSettings.get(Group.containerKey(screen));
@@ -585,7 +606,7 @@ public final class ScreenActions {
      * The slot of the screen under the mouse, or null. Computed here rather than read from the screen, because
      * Fabric does not expose the screen's hovered slot.
      */
-    private static Slot slotUnder(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
+    static Slot slotUnder(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
         int guiLeft = Platform.guiOrigin().left(screen);
         int guiTop = Platform.guiOrigin().top(screen);
         for (Slot slot : screen.getMenu().slots) {

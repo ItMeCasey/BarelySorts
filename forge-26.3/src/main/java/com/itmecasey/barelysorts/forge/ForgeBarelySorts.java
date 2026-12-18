@@ -74,6 +74,7 @@ public final class ForgeBarelySorts {
     private static void onConfig(ModConfig config) {
         if (config.getSpec() == ForgeConfig.SPEC) {
             com.itmecasey.barelysorts.config.ClientConfigGlue.loaded();
+            com.itmecasey.barelysorts.tweaks.TweakSettings.set(ForgeConfig.readTweaks());
         }
     }
 }

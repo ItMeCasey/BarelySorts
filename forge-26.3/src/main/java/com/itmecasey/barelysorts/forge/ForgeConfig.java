@@ -2,6 +2,7 @@ package com.itmecasey.barelysorts.forge;
 
 import com.itmecasey.barelysorts.config.SettingsCodec;
 import com.itmecasey.barelysorts.config.SettingsSchema;
+import com.itmecasey.barelysorts.tweaks.TweakConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.ArrayList;
@@ -18,6 +19,8 @@ final class ForgeConfig {
     private static final ForgeConfigSpec.ConfigValue<String> CONTAINER_METHOD;
     private static final ForgeConfigSpec.ConfigValue<String> CONTAINER_KEY;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> OVERRIDES;
+    private static final ForgeConfigSpec.BooleanValue T_ENABLED, T_RMB, T_LMB_WITH, T_LMB_WITHOUT, T_WHEEL, T_CTRL, T_CTRL_SHIFT;
+    private static final ForgeConfigSpec.ConfigValue<String> T_DIRECTION, T_ORDER, T_SCALING;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -38,6 +41,18 @@ final class ForgeConfig {
         OVERRIDES = b.comment(SettingsSchema.OVERRIDES_COMMENT).defineListAllowEmpty(SettingsSchema.OVERRIDES,
                 List.<String>of(), o -> o instanceof String);
         b.pop();
+        b.comment(TweakConfig.SECTION_COMMENT).push(TweakConfig.SECTION);
+        T_ENABLED = b.comment(TweakConfig.ENABLED_COMMENT).define(TweakConfig.ENABLED, true);
+        T_RMB = b.comment(TweakConfig.RMB_COMMENT).define(TweakConfig.RMB, true);
+        T_LMB_WITH = b.comment(TweakConfig.LMB_WITH_ITEM_COMMENT).define(TweakConfig.LMB_WITH_ITEM, true);
+        T_LMB_WITHOUT = b.comment(TweakConfig.LMB_WITHOUT_ITEM_COMMENT).define(TweakConfig.LMB_WITHOUT_ITEM, true);
+        T_WHEEL = b.comment(TweakConfig.WHEEL_COMMENT).define(TweakConfig.WHEEL, true);
+        T_CTRL = b.comment(TweakConfig.CTRL_CLICK_COMMENT).define(TweakConfig.CTRL_CLICK, true);
+        T_CTRL_SHIFT = b.comment(TweakConfig.CTRL_SHIFT_CLICK_COMMENT).define(TweakConfig.CTRL_SHIFT_CLICK, true);
+        T_DIRECTION = b.comment(TweakConfig.DIRECTION_COMMENT).defineInList(TweakConfig.DIRECTION, "NORMAL", TweakConfig.DIRECTIONS);
+        T_ORDER = b.comment(TweakConfig.ORDER_COMMENT).defineInList(TweakConfig.ORDER, "FIRST_TO_LAST", TweakConfig.ORDERS);
+        T_SCALING = b.comment(TweakConfig.SCALING_COMMENT).defineInList(TweakConfig.SCALING, "PROPORTIONAL", TweakConfig.SCALINGS);
+        b.pop();
         SPEC = b.build();
     }
 
@@ -48,6 +63,12 @@ final class ForgeConfig {
         return new SettingsCodec.Flat(PLAYER_METHOD.get(), PLAYER_KEY.get(), PLAYER_REPLACE.get(),
                 new ArrayList<>(PLAYER_LOCKED.get()), CONTAINER_METHOD.get(), CONTAINER_KEY.get(),
                 new ArrayList<>(OVERRIDES.get()));
+    }
+
+    /** The mouse tweak settings as the file holds them now. */
+    static TweakConfig readTweaks() {
+        return TweakConfig.of(T_ENABLED.get(), T_RMB.get(), T_LMB_WITH.get(), T_LMB_WITHOUT.get(), T_WHEEL.get(),
+                T_CTRL.get(), T_CTRL_SHIFT.get(), T_DIRECTION.get(), T_ORDER.get(), T_SCALING.get());
     }
 
     static void write(SettingsCodec.Flat f) {

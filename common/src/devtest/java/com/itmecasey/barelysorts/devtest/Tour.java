@@ -118,6 +118,10 @@ public final class Tour {
             voidTour(server, pos);
             return;
         }
+        if ("tweaks".equals(System.getenv("BS_TOUR_PART"))) {
+            tweaksTour(server, pos);
+            return;
+        }
         if ("rules".equals(System.getenv("BS_TOUR_PART"))) {
             rules(server, pos);
             return;
@@ -529,6 +533,139 @@ public final class Tour {
             throw new IllegalStateException(e);
         }
         throw new IllegalStateException("no container click method");
+    }
+
+    // ---- Mouse tweaks. Run alone with BS_TOUR_PART=tweaks. Calls the handlers directly; never the real mouse or keys ----
+
+    private static int[] slotGui(int menuIndex) {
+        net.minecraft.world.inventory.Slot s = screen().getMenu().slots.get(menuIndex);
+        return new int[] {Platform.guiOrigin().left(screen()) + s.x + 8, Platform.guiOrigin().top(screen()) + s.y + 8};
+    }
+
+    private static int menuCount(int menuIndex) {
+        return screen().getMenu().slots.get(menuIndex).getItem().getCount();
+    }
+
+    private static boolean press(int menuIndex, int button, boolean ctrl, boolean shift) throws Exception {
+        int[] g = slotGui(menuIndex);
+        boolean[] used = new boolean[1];
+        onClient(() -> used[0] = com.itmecasey.barelysorts.client.MouseTweaks.onPress(screen(), g[0], g[1], button, ctrl, shift));
+        return used[0];
+    }
+
+    private static void release(int button) throws Exception {
+        onClient(() -> com.itmecasey.barelysorts.client.MouseTweaks.onRelease(button));
+    }
+
+    private static void frameAt(int menuIndex) throws Exception {
+        int[] g = slotGui(menuIndex);
+        onClient(() -> com.itmecasey.barelysorts.client.MouseTweaks.frameForTest(screen(), g[0], g[1]));
+    }
+
+    private static void tweaksTour(MinecraftServer server, int[] pos) throws Exception {
+        String at = pos[0] + " " + pos[1] + " " + pos[2];
+        int right = InputConstants.MOUSE_BUTTON_RIGHT;
+        command("setblock " + at + " minecraft:chest");
+        command("item replace block " + at + " container.0 with minecraft:cobblestone 60");
+        command("item replace block " + at + " container.1 with minecraft:cobblestone 62");
+        command("item replace block " + at + " container.2 with minecraft:diamond 1");
+        command("item replace entity @p container.9 with minecraft:cobblestone 10");
+        command("item replace entity @p container.10 with minecraft:iron_ingot 4");
+        command("item replace entity @p container.11 with minecraft:diamond 3");
+        command("item replace entity @p container.12 with minecraft:diamond 5");
+        command("item replace entity @p container.13 with minecraft:dirt 20");
+        command("item replace entity @p container.14 with minecraft:dirt 20");
+        command("item replace entity @p container.15 with minecraft:dirt 20");
+        command("item replace entity @p container.16 with minecraft:dirt 20");
+        Thread.sleep(800);
+        openChest(server, pos);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
+        // Menu indexes: chest 0..26, player main 27..53 (inventory index 9 is menu 27).
+        check("tweaks are available", com.itmecasey.barelysorts.client.MouseTweaks.available());
+
+        // Ctrl+click: cobblestone tops up the two chest stacks (6 fit), iron has no match so nothing moves.
+        check("ctrl+click used", press(27, InputConstants.MOUSE_BUTTON_LEFT, true, false));
+        release(InputConstants.MOUSE_BUTTON_LEFT);
+        Thread.sleep(600);
+        check("ctrl+click tops up stacks", menuCount(0) == 64 && menuCount(1) == 64 && menuCount(27) == 4);
+        check("ctrl+click leaves the cursor empty", screen().getMenu().getCarried().isEmpty());
+        check("ctrl+click server agrees", chestCount(server, pos, "cobblestone") == 128 && total(server, "cobblestone") == 4);
+        press(28, InputConstants.MOUSE_BUTTON_LEFT, true, false);
+        release(InputConstants.MOUSE_BUTTON_LEFT);
+        Thread.sleep(400);
+        check("ctrl+click without a match moves nothing", menuCount(28) == 4 && chestCount(server, pos, "iron_ingot") == 0);
+
+        // Ctrl+Shift+click: every diamond stack goes to the chest.
+        press(29, InputConstants.MOUSE_BUTTON_LEFT, true, true);
+        release(InputConstants.MOUSE_BUTTON_LEFT);
+        for (int i = 0; i < 6; i++) {
+            frameAt(29);
+            Thread.sleep(100);
+        }
+        Thread.sleep(600);
+        check("ctrl+shift+click moves every diamond", total(server, "diamond") == 0 && chestCount(server, pos, "diamond") == 9);
+        check("ctrl+shift+click leaves other items", total(server, "iron_ingot") == 4);
+
+        // Wheel: scroll down over the player's dirt moves one into the chest; scroll up over it brings one back.
+        boolean[] used = new boolean[1];
+        int[] g = slotGui(31);
+        onClient(() -> used[0] = com.itmecasey.barelysorts.client.MouseTweaks.onScroll(screen(), g[0], g[1], -1));
+        Thread.sleep(500);
+        check("wheel down moves one item out", used[0] && menuCount(31) == 19 && chestCount(server, pos, "dirt") == 1);
+        onClient(() -> used[0] = com.itmecasey.barelysorts.client.MouseTweaks.onScroll(screen(), g[0], g[1], 1));
+        Thread.sleep(500);
+        check("wheel up brings one back", used[0] && menuCount(31) == 20 && chestCount(server, pos, "dirt") == 0);
+        check("wheel leaves the cursor empty", screen().getMenu().getCarried().isEmpty());
+
+        // Right-drag: pick up the dirt stack of slot 32 (a real container click), then drag over empty chest slots.
+        clickGuiSlot(32);
+        Thread.sleep(500);
+        check("dirt on the cursor", !screen().getMenu().getCarried().isEmpty());
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(true, false);
+        check("right press used", press(10, right, false, false));
+        frameAt(11);
+        frameAt(12);
+        frameAt(13);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
+        release(right);
+        Thread.sleep(500);
+        check("right-drag puts one item in each slot crossed",
+                menuCount(10) == 1 && menuCount(11) == 1 && menuCount(12) == 1 && menuCount(13) == 1);
+        check("right-drag keeps the rest on the cursor", screen().getMenu().getCarried().getCount() == 16);
+
+        // Left-drag gather: with dirt in hand, press on a dirt stack and drag over the other one.
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(true, false);
+        check("left press on same item used", press(33, InputConstants.MOUSE_BUTTON_LEFT, false, false));
+        frameAt(34);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
+        release(InputConstants.MOUSE_BUTTON_LEFT);
+        Thread.sleep(500);
+        check("left-drag gathers the same item", screen().getMenu().getCarried().getCount() == 16 + 20 + 20
+                && menuCount(33) == 0 && menuCount(34) == 0);
+
+        // Shift+left-drag quick-moves every slot crossed (put the cursor stack down first).
+        clickGuiSlot(35);
+        Thread.sleep(400);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(true, true);
+        check("shift press used", press(28, InputConstants.MOUSE_BUTTON_LEFT, false, true));
+        frameAt(30);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
+        release(InputConstants.MOUSE_BUTTON_LEFT);
+        Thread.sleep(500);
+        check("shift-drag quick-moved the iron", total(server, "iron_ingot") == 0 && chestCount(server, pos, "iron_ingot") == 4);
+
+        // Turns itself off when the Mouse Tweaks mod is loaded.
+        com.itmecasey.barelysorts.client.MouseTweaks.detectOtherMod(true);
+        check("off when Mouse Tweaks is loaded", !com.itmecasey.barelysorts.client.MouseTweaks.available()
+                && !press(27, InputConstants.MOUSE_BUTTON_LEFT, true, false));
+        com.itmecasey.barelysorts.client.MouseTweaks.detectOtherMod(false);
+        check("back on afterwards", com.itmecasey.barelysorts.client.MouseTweaks.available());
+        log("TWEAKS DONE failures=" + failures);
+    }
+
+    private static void clickGuiSlot(int menuIndex) throws Exception {
+        int[] g = slotGui(menuIndex);
+        clickGui(g[0], g[1], LEFT);
     }
 
     // ---- Void list. Run alone with BS_TOUR_PART=void ----

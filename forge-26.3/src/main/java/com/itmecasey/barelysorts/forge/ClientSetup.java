@@ -23,6 +23,7 @@ final class ClientSetup {
 
     static void install(BusGroup modBus) {
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        installTweaks();
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
             public int left(AbstractContainerScreen<?> screen) {
@@ -57,8 +58,20 @@ final class ClientSetup {
         ScreenEvent.MouseButtonReleased.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.MouseButtonReleased.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.mouseReleased(screen, e.getMouseX(), e.getMouseY(), e.getButton()));
+        ScreenEvent.MouseScrolled.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.MouseScrolled.Pre e) ->
+                e.getScreen() instanceof AbstractContainerScreen<?> screen
+                        && ScreenActions.mouseScrolled(screen, e.getMouseX(), e.getMouseY(), e.getDeltaY()));
         ScreenEvent.KeyPressed.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.KeyPressed.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.key(screen, e.getInfo().key(), m -> m.matches(e.getInfo())));
+    }
+
+    /** The mouse tweaks: send clicks through this build's glue, and stand aside when the Mouse Tweaks mod is loaded. */
+    private static void installTweaks() {
+        if (com.itmecasey.barelysorts.compat.TweakGlueImpl.usable()) {
+            com.itmecasey.barelysorts.client.MouseTweaks.install(new com.itmecasey.barelysorts.compat.TweakGlueImpl());
+        }
+        com.itmecasey.barelysorts.client.MouseTweaks.detectOtherMod(net.minecraftforge.fml.ModList
+                .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
     }
 }

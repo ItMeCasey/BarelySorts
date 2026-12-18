@@ -47,6 +47,7 @@ public final class NeoForgeBarelySorts {
     private static void onConfig(ModConfig config) {
         if (config.getSpec() == NeoForgeConfig.SPEC) {
             com.itmecasey.barelysorts.config.ClientConfigGlue.loaded();
+            com.itmecasey.barelysorts.tweaks.TweakSettings.set(NeoForgeConfig.readTweaks());
         }
     }
 }

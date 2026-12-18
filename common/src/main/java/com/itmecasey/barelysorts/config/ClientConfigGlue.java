@@ -45,6 +45,11 @@ public final class ClientConfigGlue {
         ClientSettings.setStore(all -> writer.accept(SettingsCodec.encode(all)));
     }
 
+    /** Writes one line to the game log. */
+    public static void logInfo(String message) {
+        Log.info(message);
+    }
+
     /** Call when the config has loaded or reloaded from disk. */
     public static synchronized void loaded() {
         try {

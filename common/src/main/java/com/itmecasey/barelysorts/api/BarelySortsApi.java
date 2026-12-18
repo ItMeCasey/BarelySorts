@@ -52,4 +52,11 @@ public final class BarelySortsApi {
         }
         MenuRules.add(MenuRules.Source.MOD, OWNER, match, list);
     }
+    /**
+     * No mouse tweaks (drag to spread or gather, wheel moves, Ctrl clicks) on this screen. The match is a menu type id,
+     * a class name of the screen or its menu, or a pattern with a leading or trailing {@code *}. Call it on the client.
+     */
+    public static void noMouseTweaks(String match) {
+        com.itmecasey.barelysorts.tweaks.TweakOptOut.add(match);
+    }
 }

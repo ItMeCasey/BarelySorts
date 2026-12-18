@@ -12,6 +12,7 @@ final class NeoForgeClientSetup {
 
     static void install() {
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        installTweaks();
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
             public int left(AbstractContainerScreen<?> screen) {
@@ -23,5 +24,14 @@ final class NeoForgeClientSetup {
                 return com.itmecasey.barelysorts.compat.GuiPosition.top(screen);
             }
         });
+    }
+
+    /** The mouse tweaks: send clicks through this build's glue, and stand aside when the Mouse Tweaks mod is loaded. */
+    private static void installTweaks() {
+        if (com.itmecasey.barelysorts.compat.TweakGlueImpl.usable()) {
+            com.itmecasey.barelysorts.client.MouseTweaks.install(new com.itmecasey.barelysorts.compat.TweakGlueImpl());
+        }
+        com.itmecasey.barelysorts.client.MouseTweaks.detectOtherMod(net.neoforged.fml.ModList.get()
+                .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
     }
 }

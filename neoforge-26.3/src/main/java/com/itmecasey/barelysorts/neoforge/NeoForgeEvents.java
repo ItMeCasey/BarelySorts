@@ -75,6 +75,14 @@ final class NeoForgeScreenEvents {
         }
     }
 
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void onScroll(ScreenEvent.MouseScrolled.Pre event) {
+        if (event.getScreen() instanceof AbstractContainerScreen<?> screen
+                && ScreenActions.mouseScrolled(screen, event.getMouseX(), event.getMouseY(), event.getScrollDeltaY())) {
+            event.setCanceled(true);
+        }
+    }
+
     /** Tells the server the saved autofill setting on every join. */
     @SubscribeEvent
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
