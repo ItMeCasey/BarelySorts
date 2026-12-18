@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-18
-Summary: The void list is released as beta on every Minecraft version; the 2026.12.3 file for 1.20.1 still needs its NeoForge tag on CurseForge.
+Summary: 2026.12.5 (mouse tweaks, Barely Core integration, settings screen) is built, uploaded to CurseForge as beta on every build and on GitHub; the CurseForge description and the CurseForge file checks still need Casey.
 Spend: none
 
 ## Foundation
@@ -107,3 +107,10 @@ Spend: none
 - [~] Not client-run after the Core change: Forge 1.21.1, 26.1.2, 26.2, 26.3; NeoForge 1.21.1, 26.1.2, 26.2; Fabric 1.20.1, 26.1.2, 26.2 (they compile). Fabric 1.x needs the Energy API at run time for Core (teamreborn energy), added to the dev runs (w:1)
 - [ ] Core gaps: events for other mods' screens (draw, mouse, scroll, key on any container screen), list-valued config values, a client login event, and a pickup event (w:2)
 - [ ] Still hand-drawn: lock outlines, mark outlines, the delete dialog's item grid and the void panel's item grid and search box (not buttons) (w:2)
+
+## Release 2026.12.5
+- [x] Built: v2026.12.5 tag, build CI green on 15 modules, GitHub prerelease with 15 jars (w:1)
+- [x] Uploaded: 15 files to CurseForge as beta (file ids 10411632 to 10411649) with Barely Core as a required dependency (w:1)
+- [x] Wiki live: Mouse tweaks page, settings screen, config file move (itmecasey.com/wiki/barelysorts) (w:1)
+- [ ] CurseForge page: paste the new curseforge/DESCRIPTION.md (needs the browser; no loaders or versions in it) (w:1)
+- [ ] Confirm the uploaded files on the CurseForge Files tab (type, game versions, dependencies); the lookup lags (w:1)
