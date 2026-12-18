@@ -41,6 +41,10 @@ public final class ForgeBarelySorts {
                 (containerId, group, method, key, lockedIds) -> channel.send(
                         new ForgeSortMessage(containerId, group, method, key, lockedIds), PacketDistributor.SERVER.noArg()));
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()) {
+            com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.minecraftforge.fml.ModList.get()
+                    .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
+        }
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
             public int left(AbstractContainerScreen<?> screen) {
@@ -57,6 +61,8 @@ public final class ForgeBarelySorts {
     private static void onConfig(ModConfig config) {
         if (config.getSpec() == ForgeConfig.SPEC) {
             com.itmecasey.barelysorts.config.ClientConfigGlue.loaded();
+            com.itmecasey.barelysorts.tweaks.TweakSettings.set(ForgeConfig.readTweaks());
+            com.itmecasey.barelysorts.tweaks.TweakSettings.setStore(ForgeConfig::writeTweaks);
         }
     }
 }

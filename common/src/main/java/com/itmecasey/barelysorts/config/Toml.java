@@ -1,5 +1,7 @@
 package com.itmecasey.barelysorts.config;
 
+import com.itmecasey.barelysorts.tweaks.TweakConfig;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -100,8 +102,56 @@ public final class Toml {
     }
 
     public static void save(Path file, SettingsCodec.Flat flat) throws IOException {
+        save(file, flat, com.itmecasey.barelysorts.tweaks.TweakSettings.get());
+    }
+
+    public static void save(Path file, SettingsCodec.Flat flat, TweakConfig tweaks) throws IOException {
         Files.createDirectories(file.getParent());
-        Files.writeString(file, write(flat));
+        Files.writeString(file, write(flat) + "\n" + writeTweaks(tweaks));
+    }
+
+    /** The {@code [tweaks]} section, in the layout the Forge and NeoForge specs produce. */
+    public static String writeTweaks(TweakConfig t) {
+        StringBuilder b = new StringBuilder();
+        b.append('#').append(TweakConfig.SECTION_COMMENT).append('\n').append('[').append(TweakConfig.SECTION).append("]\n");
+        entry(b, TweakConfig.ENABLED_COMMENT, TweakConfig.ENABLED, String.valueOf(t.enabled()));
+        entry(b, TweakConfig.RMB_COMMENT, TweakConfig.RMB, String.valueOf(t.rmbTweak()));
+        entry(b, TweakConfig.LMB_WITH_ITEM_COMMENT, TweakConfig.LMB_WITH_ITEM, String.valueOf(t.lmbTweakWithItem()));
+        entry(b, TweakConfig.LMB_WITHOUT_ITEM_COMMENT, TweakConfig.LMB_WITHOUT_ITEM, String.valueOf(t.lmbTweakWithoutItem()));
+        entry(b, TweakConfig.WHEEL_COMMENT, TweakConfig.WHEEL, String.valueOf(t.wheelTweak()));
+        entry(b, TweakConfig.CTRL_CLICK_COMMENT, TweakConfig.CTRL_CLICK, String.valueOf(t.ctrlClickRestock()));
+        entry(b, TweakConfig.CTRL_SHIFT_CLICK_COMMENT, TweakConfig.CTRL_SHIFT_CLICK, String.valueOf(t.ctrlShiftClickMoveAll()));
+        entry(b, TweakConfig.DIRECTION_COMMENT, TweakConfig.DIRECTION, quote(t.wheelScrollDirection().name()));
+        entry(b, TweakConfig.ORDER_COMMENT, TweakConfig.ORDER, quote(t.wheelSearchOrder().name()));
+        entry(b, TweakConfig.SCALING_COMMENT, TweakConfig.SCALING, quote(t.scrollItemScaling().name()));
+        return b.toString();
+    }
+
+    /** The {@code [tweaks]} section of a file; missing or unreadable entries keep their defaults. */
+    public static TweakConfig readTweaks(String text) {
+        TweakConfig d = TweakConfig.defaults();
+        boolean on = false;
+        java.util.Map<String, String> v = new java.util.HashMap<>();
+        for (String raw : text.split("\\R")) {
+            String line = raw.strip();
+            if (line.startsWith("[") && line.endsWith("]")) {
+                on = line.substring(1, line.length() - 1).strip().equals(TweakConfig.SECTION);
+            } else if (on && !line.startsWith("#") && line.indexOf('=') > 0) {
+                int eq = line.indexOf('=');
+                v.put(line.substring(0, eq).strip(), unquote(line.substring(eq + 1)));
+            }
+        }
+        return TweakConfig.of(flag(v, TweakConfig.ENABLED, d.enabled()), flag(v, TweakConfig.RMB, d.rmbTweak()),
+                flag(v, TweakConfig.LMB_WITH_ITEM, d.lmbTweakWithItem()),
+                flag(v, TweakConfig.LMB_WITHOUT_ITEM, d.lmbTweakWithoutItem()), flag(v, TweakConfig.WHEEL, d.wheelTweak()),
+                flag(v, TweakConfig.CTRL_CLICK, d.ctrlClickRestock()),
+                flag(v, TweakConfig.CTRL_SHIFT_CLICK, d.ctrlShiftClickMoveAll()),
+                v.get(TweakConfig.DIRECTION), v.get(TweakConfig.ORDER), v.get(TweakConfig.SCALING));
+    }
+
+    private static boolean flag(java.util.Map<String, String> v, String key, boolean fallback) {
+        String s = v.get(key);
+        return s == null ? fallback : Boolean.parseBoolean(s.strip());
     }
 
     private static int depth(String line) {

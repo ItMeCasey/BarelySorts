@@ -35,6 +35,8 @@ public final class FabricClient implements ClientModInitializer {
             }
         });
 
+        com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.fabricmc.loader.api.FabricLoader.getInstance()
+                .isModLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> AutofillSync.sendSaved());
         KeyBindings.all().forEach(KeyBindingHelper::registerKeyBinding);
 
@@ -46,6 +48,8 @@ public final class FabricClient implements ClientModInitializer {
                     ScreenActions.render(container, new DrawImpl(graphics), mouseX, mouseY));
             ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) ->
                     !ScreenActions.mouseButton(container, mouseX, mouseY, button));
+            ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, horizontal, vertical) ->
+                    !ScreenActions.mouseScrolled(container, mouseX, mouseY, vertical));
             ScreenMouseEvents.allowMouseRelease(screen).register((s, mouseX, mouseY, button) ->
                     !ScreenActions.mouseReleased(container, mouseX, mouseY, button));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scancode, modifiers) ->

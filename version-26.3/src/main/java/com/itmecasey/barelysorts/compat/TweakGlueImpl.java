@@ -8,30 +8,44 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
 /**
  * Minecraft 26.3: sends a container click through the screen's own {@code slotClicked}, so screens that override it
- * (the creative inventory, modded screens) see the same call a real click makes. The method is protected, so it is
- * reached by reflection; Minecraft 26 ships with its names intact. Container click buttons are 0 (left) and 1
- * (right); the mouse button numbers of the screen events (1 left, 2 middle, 3 right here) are not used for clicks.
+ * (the creative inventory, modded screens) see the same call a real click makes. The method is protected and its name
+ * differs between the development and the shipped game, so it is found by its parameter types. Container click
+ * buttons are 0 (left) and 1 (right); the mouse button numbers of the screen events are not used for clicks.
  */
 public final class TweakGlueImpl implements MouseTweaks.Glue {
     private static final Method SLOT_CLICKED = find();
 
     private static Method find() {
         try {
-            Method m = AbstractContainerScreen.class.getDeclaredMethod("slotClicked", Slot.class, int.class, int.class,
-                    ContainerInput.class);
-            m.setAccessible(true);
-            return m;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
+            for (Method m : AbstractContainerScreen.class.getDeclaredMethods()) {
+                Class<?>[] p = m.getParameterTypes();
+                if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class && p.length == 4
+                        && p[0] == Slot.class && p[1] == int.class && p[2] == int.class && p[3] == ContainerInput.class) {
+                    m.setAccessible(true);
+                    return m;
+                }
+            }
+        } catch (RuntimeException e) {
+            // Falls through: the tweaks stay off.
         }
+        return null;
     }
 
     /** False when this build could not reach the click method; the tweaks then stay off. */
     public static boolean usable() {
         return SLOT_CLICKED != null;
+    }
+
+    /** Client startup: installs the glue (when usable) and switches the tweaks off if the Mouse Tweaks mod is loaded. */
+    public static void setup(boolean mouseTweaksLoaded) {
+        if (usable()) {
+            MouseTweaks.install(new TweakGlueImpl());
+        }
+        MouseTweaks.detectOtherMod(mouseTweaksLoaded);
     }
 
     @Override

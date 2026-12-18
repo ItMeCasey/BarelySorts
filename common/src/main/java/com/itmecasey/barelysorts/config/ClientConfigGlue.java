@@ -136,6 +136,25 @@ public final class ClientConfigGlue {
             }
         });
         loaded();
+        // The mouse tweak settings live in the same file, in their own [tweaks] section.
+        String text = "";
+        try {
+            text = Files.isRegularFile(file) ? Files.readString(file) : "";
+        } catch (IOException | RuntimeException e) {
+            text = "";
+        }
+        com.itmecasey.barelysorts.tweaks.TweakSettings.set(Toml.readTweaks(text));
+        com.itmecasey.barelysorts.tweaks.TweakSettings.setStore(t -> {
+            try {
+                Toml.save(file, Toml.read(Files.isRegularFile(file) ? Files.readString(file) : ""), t);
+            } catch (IOException | RuntimeException e) {
+                // The setting still holds for this session.
+            }
+        });
+        if (Files.exists(file) && !text.contains("[" + com.itmecasey.barelysorts.tweaks.TweakConfig.SECTION + "]")) {
+            // An older file: add the new section without touching the rest.
+            ClientSettings.put(SettingsCodec.PLAYER_KEY, ClientSettings.get(SettingsCodec.PLAYER_KEY));
+        }
         if (!Files.exists(file)) {
             // First run: write the file with its comments so it can be edited by hand.
             ClientSettings.put(SettingsCodec.PLAYER_KEY, ClientSettings.get(SettingsCodec.PLAYER_KEY));

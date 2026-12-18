@@ -34,6 +34,8 @@ public final class FabricClient implements ClientModInitializer {
             }
         });
 
+        com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.fabricmc.loader.api.FabricLoader.getInstance()
+                .isModLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> AutofillSync.sendSaved());
         KeyBindings.all().forEach(KeyMappingHelper::registerKeyMapping);
 
@@ -44,6 +46,8 @@ public final class FabricClient implements ClientModInitializer {
             // The overlay is drawn by ContainerScreenMixin, before the game queues its tooltip.
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) ->
                     !ScreenActions.mouseButton(container, event.x(), event.y(), event.button()));
+            ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, horizontal, vertical) ->
+                    !ScreenActions.mouseScrolled(container, mouseX, mouseY, vertical));
             ScreenMouseEvents.allowMouseRelease(screen).register((s, event) ->
                     !ScreenActions.mouseReleased(container, event.x(), event.y(), event.button()));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) ->

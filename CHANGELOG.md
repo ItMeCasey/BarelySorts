@@ -1,11 +1,11 @@
 # Changelog
 
-## Unreleased (Minecraft 26.3 first: Forge and NeoForge)
+## Unreleased (every Minecraft version and loader: Forge, NeoForge and Fabric)
 
 - Mouse tweaks, built in. Right-drag with a stack on the cursor puts one item in each slot crossed. Left-drag with a stack on the cursor gathers the same item into it. Shift+left-drag quick-moves every slot crossed. The wheel moves one item out of the slot under the mouse (scroll down) or brings one of the same kind in (scroll up), with options for direction, search order and items per notch. Crafting results and other output slots are left alone. Works in the creative inventory tab.
 - Ctrl+click moves the clicked stack into stacks of the same item the other inventory already has, and never into an empty slot; nothing moves when there is no match. Ctrl+Shift+click moves every item of that type to the other inventory. These replace the older Ctrl-click (one item) and Ctrl+Shift-click moves on builds that have the tweaks.
 - Every move is an ordinary container click, so it works on any server, and locks and the void list apply as usual.
-- Settings in `config/barelysorts-client.toml`, section `tweaks`, all on by default. The tweaks switch themselves off when the Mouse Tweaks mod is installed. Other mods can opt a screen out with `BarelySortsApi.noMouseTweaks`.
+- The settings popup has a "Mouse tweaks" on/off row and a "Wheel" direction row. Settings are in `config/barelysorts-client.toml`, section `tweaks` (Fabric writes the same section), all on by default. The tweaks switch themselves off when the Mouse Tweaks mod is installed. Other mods can opt a screen out with `BarelySortsApi.noMouseTweaks`.
 
 
 ## 2026.12.4 (Minecraft 26.3: Forge, NeoForge and Fabric)

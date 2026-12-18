@@ -71,6 +71,20 @@ final class NeoForgeConfig {
                 T_CTRL.get(), T_CTRL_SHIFT.get(), T_DIRECTION.get(), T_ORDER.get(), T_SCALING.get());
     }
 
+    static void writeTweaks(TweakConfig t) {
+        T_ENABLED.set(t.enabled());
+        T_RMB.set(t.rmbTweak());
+        T_LMB_WITH.set(t.lmbTweakWithItem());
+        T_LMB_WITHOUT.set(t.lmbTweakWithoutItem());
+        T_WHEEL.set(t.wheelTweak());
+        T_CTRL.set(t.ctrlClickRestock());
+        T_CTRL_SHIFT.set(t.ctrlShiftClickMoveAll());
+        T_DIRECTION.set(t.wheelScrollDirection().name());
+        T_ORDER.set(t.wheelSearchOrder().name());
+        T_SCALING.set(t.scrollItemScaling().name());
+        SPEC.save();
+    }
+
     static void write(SettingsCodec.Flat f) {
         PLAYER_METHOD.set(f.playerMethod());
         PLAYER_KEY.set(f.playerKey());

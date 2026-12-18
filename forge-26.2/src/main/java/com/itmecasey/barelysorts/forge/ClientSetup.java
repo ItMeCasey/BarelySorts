@@ -23,6 +23,8 @@ final class ClientSetup {
 
     static void install(BusGroup modBus) {
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.minecraftforge.fml.ModList
+                .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
             public int left(AbstractContainerScreen<?> screen) {
@@ -57,6 +59,9 @@ final class ClientSetup {
         ScreenEvent.MouseButtonReleased.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.MouseButtonReleased.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.mouseReleased(screen, e.getMouseX(), e.getMouseY(), e.getButton()));
+        ScreenEvent.MouseScrolled.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.MouseScrolled.Pre e) ->
+                e.getScreen() instanceof AbstractContainerScreen<?> screen
+                        && ScreenActions.mouseScrolled(screen, e.getMouseX(), e.getMouseY(), e.getDeltaY()));
         ScreenEvent.KeyPressed.Pre.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.HIGHEST, (ScreenEvent.KeyPressed.Pre e) ->
                 e.getScreen() instanceof AbstractContainerScreen<?> screen
                         && ScreenActions.key(screen, e.getKeyCode(), m -> m.matches(

@@ -13,8 +13,22 @@ public final class TweakSettings {
     private TweakSettings() {
     }
 
+    private static volatile java.util.function.Consumer<TweakConfig> store = c -> {
+    };
+
     public static void set(TweakConfig newConfig) {
         config = newConfig;
+    }
+
+    /** Where {@link #update} saves to: the loader's config. */
+    public static void setStore(java.util.function.Consumer<TweakConfig> newStore) {
+        store = newStore;
+    }
+
+    /** Changes the settings (from the settings popup) and saves them. */
+    public static void update(TweakConfig newConfig) {
+        config = newConfig;
+        store.accept(newConfig);
     }
 
     public static TweakConfig get() {

@@ -34,3 +34,12 @@ Section `tweaks` in `config/barelysorts-client.toml` (also in the in-game config
 
 - When the Mouse Tweaks mod is installed, these tweaks switch themselves off and one line is written to the log.
 - A mod can turn the tweaks off for its own screen with `BarelySortsApi.noMouseTweaks(match)`, where the match is a menu type id, a screen or menu class name, or a pattern with a leading or trailing `*`. It takes plain strings, so it can be called through reflection.
+
+## In game
+
+The settings popup (the button beside Sort) has a "Mouse tweaks" row that switches the master setting on and off, and a "Wheel" row that steps through the wheel directions. Every other option is in `config/barelysorts-client.toml`, and in the config screen on loaders that have one.
+
+## Screens
+
+- Recipe viewers (BEI, JEI, REI, EMI): the tweaks act only when the pointer is over a slot of the open container, so the viewers' item lists, bookmarks and drags are untouched.
+- Barely Storage and Barely Crafting screens start opted out, because their slots are not plain inventory slots.

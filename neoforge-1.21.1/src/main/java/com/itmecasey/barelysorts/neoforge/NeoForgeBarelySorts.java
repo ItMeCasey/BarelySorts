@@ -33,6 +33,10 @@ public final class NeoForgeBarelySorts {
                 (containerId, group, method, key, lockedIds) -> PacketDistributor.sendToServer(
                         new NeoForgeSortPayload(containerId, group, method, key, lockedIds)));
         Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
+        if (FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+            com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.neoforged.fml.ModList.get()
+                    .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
+        }
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
             public int left(AbstractContainerScreen<?> screen) {
@@ -54,6 +58,8 @@ public final class NeoForgeBarelySorts {
     private static void onConfig(ModConfig config) {
         if (config.getSpec() == NeoForgeConfig.SPEC) {
             com.itmecasey.barelysorts.config.ClientConfigGlue.loaded();
+            com.itmecasey.barelysorts.tweaks.TweakSettings.set(NeoForgeConfig.readTweaks());
+            com.itmecasey.barelysorts.tweaks.TweakSettings.setStore(NeoForgeConfig::writeTweaks);
         }
     }
 }

@@ -1,6 +1,9 @@
 package com.itmecasey.barelysorts.client;
 
 import com.itmecasey.barelysorts.GroupSettings;
+import com.itmecasey.barelysorts.tweaks.TweakConfig;
+import com.itmecasey.barelysorts.tweaks.TweakSettings;
+import com.itmecasey.barelysorts.tweaks.WheelDirection;
 import com.itmecasey.barelysorts.Compat;
 import com.itmecasey.barelysorts.Platform;
 import com.itmecasey.barelysorts.Sorter;
@@ -702,7 +705,7 @@ public final class ScreenActions {
 
     /** The player group has five rows (it has the tool swap setting); the others have four. The void list is last. */
     private static int rowCount(Group group) {
-        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 5 : 4;
+        return (Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 5 : 4) + 2;
     }
 
     private static int popupHeight(Group group) {
@@ -745,11 +748,39 @@ public final class ScreenActions {
         if (Sorter.GROUP_PLAYER.equals(group.settingsKey())) {
             labels.add(toolsLabel(settings));
         }
+        TweakConfig tweaks = TweakSettings.get();
+        labels.add("Mouse tweaks: " + (tweaks.enabled() ? "On" : "Off"));
+        labels.add("Wheel: " + wheelLabel(tweaks.wheelScrollDirection()));
         labels.add("Void: " + VoidLists.get(group.settingsKey()).size());
         return labels;
     }
 
+    private static String wheelLabel(WheelDirection d) {
+        return switch (d) {
+            case NORMAL -> "Normal";
+            case INVERTED -> "Inverted";
+            case POSITION_AWARE -> "Position aware";
+            case POSITION_AWARE_INVERTED -> "Position aware inverted";
+        };
+    }
+
     private static void toggle(Group group, int row) {
+        int fromEnd = rowCount(group) - row;
+        if (fromEnd == 3) {
+            TweakConfig t = TweakSettings.get();
+            TweakSettings.update(new TweakConfig(!t.enabled(), t.rmbTweak(), t.lmbTweakWithItem(), t.lmbTweakWithoutItem(),
+                    t.wheelTweak(), t.ctrlClickRestock(), t.ctrlShiftClickMoveAll(), t.wheelScrollDirection(),
+                    t.wheelSearchOrder(), t.scrollItemScaling()));
+            return;
+        }
+        if (fromEnd == 2) {
+            TweakConfig t = TweakSettings.get();
+            WheelDirection[] all = WheelDirection.values();
+            TweakSettings.update(new TweakConfig(t.enabled(), t.rmbTweak(), t.lmbTweakWithItem(), t.lmbTweakWithoutItem(),
+                    t.wheelTweak(), t.ctrlClickRestock(), t.ctrlShiftClickMoveAll(),
+                    all[(t.wheelScrollDirection().ordinal() + 1) % all.length], t.wheelSearchOrder(), t.scrollItemScaling()));
+            return;
+        }
         GroupSettings settings = ClientSettings.get(group.settingsKey());
         switch (row) {
             case ROW_METHOD -> ClientSettings.put(group.settingsKey(), settings.withMethod(settings.method().next()));
