@@ -10,7 +10,8 @@ import net.minecraft.network.chat.Component;
  * by {@link ScreenActions}, which knows where the group is.
  */
 public final class ButtonWidget {
-    public static final int SIZE = GlyphButton.SIZE;
+    /** Core's glyph button size less 2 px (Casey's choice); every position and hit test reads this one number. */
+    public static final int SIZE = GlyphButton.SIZE - 2;
 
     private static GlyphButton sort;
     private static GlyphButton menu;
