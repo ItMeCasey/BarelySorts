@@ -1,15 +1,15 @@
 # Changelog
 
-## Unreleased (every Minecraft version and loader: Forge, NeoForge and Fabric)
+## 2026.12.5 (all Minecraft versions and loaders)
 
+- The sort, menu and settings buttons are 2 px smaller.
 - Built on Barely Core (required, 2026.12.8 or later): settings, the sort packet, key mappings and server events go through Core on every loader and version. The three buttons on each inventory group are Core glyph buttons, and the gear opens a full settings screen built by Core (Sorting, Autofill, Tweaks, Display). Settings are now in `config/barelysorts.toml`; an older `barelysorts-client.toml` is imported once and renamed to `.back`, and locked slots move to `config/barelysorts-locks.json`.
-
 - Mouse tweaks, built in. Right-drag with a stack on the cursor puts one item in each slot crossed. Left-drag with a stack on the cursor gathers the same item into it. Shift+left-drag quick-moves every slot crossed. The wheel moves one item out of the slot under the mouse (scroll down) or brings one of the same kind in (scroll up), with options for direction, search order and items per notch. Crafting results and other output slots are left alone. Works in the creative inventory tab.
 - Ctrl+click moves the clicked stack into stacks of the same item the other inventory already has, and never into an empty slot; nothing moves when there is no match. Ctrl+Shift+click moves every item of that type to the other inventory. These replace the older Ctrl-click (one item) and Ctrl+Shift-click moves on builds that have the tweaks.
 - Every move is an ordinary container click, so it works on any server, and locks and the void list apply as usual.
 - Menus that override `clicked` (terminals, crafting stations) are detected: only the player's inventory takes part there, and moves into the menu go only through its own quick-move. Mods can mark slots with `BarelySortsApi.tweakRole` or `TweakSlot`.
 - Drags follow the left and right button from the screen's own press and release events (the game does not keep its left-button flag while a screen is open on 26.x). `debug = true` in the `[tweaks]` section logs each press, drag, slot and end reason.
-- The settings popup has a "Mouse tweaks" on/off row and a "Wheel" direction row. Settings are in `config/barelysorts-client.toml`, section `tweaks` (Fabric writes the same section), all on by default. The tweaks switch themselves off when the Mouse Tweaks mod is installed. Other mods can opt a screen out with `BarelySortsApi.noMouseTweaks`.
+- The tweaks have their own section in the settings screen, all on by default. They switch themselves off when the Mouse Tweaks mod is installed. Other mods can opt a screen out with `BarelySortsApi.noMouseTweaks`.
 
 
 ## 2026.12.4 (Minecraft 26.3: Forge, NeoForge and Fabric)

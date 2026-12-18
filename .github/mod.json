@@ -2,6 +2,14 @@
   "id": "barelysorts",
   "name": "BarelySorts",
   "curseforge": {
-    "project_id": 1784568
+    "project_id": 1784568,
+    "requires": [
+      "barely-core"
+    ],
+    "requires_by_loader": {
+      "fabric": [
+        "fabric-api"
+      ]
+    }
   }
 }

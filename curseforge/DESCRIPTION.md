@@ -13,18 +13,20 @@ A sort button and a settings button on every chest, barrel and your own inventor
 - **Void list** of items to delete as they arrive. Deleted items are gone for good.
 - **Hotbar autofill** when a stack runs out or a tool breaks.
 - **Mass delete:** hold X, click the slots, confirm.
-- **Quick move:** Ctrl-click for one item, Shift-Ctrl-click for every item of that type.
+- **Mouse tweaks:** drag with the right button to spread a stack one item per slot, drag with the left button to gather the same item, Shift-drag to quick-move every slot you cross, and scroll over a slot to move single items.
+- **Quick move:** Ctrl-click tops up the stacks of the same item in the other inventory, Shift-Ctrl-click moves every item of that type.
 
 ![Controls](https://raw.githubusercontent.com/ItMeCasey/BarelySorts/main/branding/banners/h_controls.png)
 
 - Click the sort button, middle-click the inventory, or press **R** over it.
-- The settings button opens that inventory's sort options and locks.
+- The menu button opens that inventory's sort options and locks, and the gear opens a settings screen with every option.
 - Every key can be rebound.
 
 ![Compatibility](https://raw.githubusercontent.com/ItMeCasey/BarelySorts/main/branding/banners/h_settings.png)
 
 - BEI, JEI, REI and EMI: drag items onto the void list
 - Applied Energistics 2 screens are left alone
+- Mouse Tweaks: if you have that mod, Barely Sorts switches its own tweaks off
 - ModJS scripting
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/BarelySorts/main/branding/banners/h_faq.png)
