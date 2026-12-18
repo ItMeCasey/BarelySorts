@@ -20,6 +20,8 @@ public record TweakConfig(boolean enabled, boolean rmbTweak, boolean lmbTweakWit
     public static final String DIRECTION = "wheelScrollDirection";
     public static final String ORDER = "wheelSearchOrder";
     public static final String SCALING = "scrollItemScaling";
+    public static final String DEBUG = "debug";
+    public static final String DEBUG_COMMENT = "Write one log line per click, drag start, slot handled and drag end";
 
     // Not List.of: the config libraries ask these lists whether they contain null.
     public static final List<String> DIRECTIONS = Collections.unmodifiableList(Arrays.asList(

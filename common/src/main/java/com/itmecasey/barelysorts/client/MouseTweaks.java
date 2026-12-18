@@ -3,6 +3,9 @@ package com.itmecasey.barelysorts.client;
 import com.itmecasey.barelysorts.Compat;
 import com.itmecasey.barelysorts.Sorter;
 import com.itmecasey.barelysorts.config.ClientConfigGlue;
+import com.itmecasey.barelysorts.tweaks.DragState;
+import com.itmecasey.barelysorts.tweaks.GuardedSlots;
+import com.itmecasey.barelysorts.tweaks.TweakRules;
 import com.itmecasey.barelysorts.tweaks.TweakClicks;
 import com.itmecasey.barelysorts.tweaks.TweakConfig;
 import com.itmecasey.barelysorts.tweaks.TweakLogic;
@@ -38,24 +41,19 @@ public final class MouseTweaks {
         /** Sends a container click for the slot, as if the player clicked it. {@code button} is 0 left, 1 right. */
         void click(AbstractContainerScreen<?> screen, int slotIndex, int button, boolean quickMove);
 
-        boolean rightMouseDown();
+        /** Whether a mouse button is physically down; a safety net for a release event that never came. */
+        boolean buttonDown(boolean right);
 
         /** False on screens where container clicks do not mean what they do in a plain menu (creative item tabs). */
         boolean supports(AbstractContainerScreen<?> screen);
     }
-
-    private enum Mode { NONE, DISTRIBUTE, GATHER, SHIFT }
 
     /** Quick moves sent per frame by a Ctrl+Shift+click, so a big move is spread over a few frames. */
     private static final int JOB_BUDGET = 6;
     private static final int MAX_SLOTS_PER_FRAME = 16;
 
     private static Glue glue;
-    private static Mode mode = Mode.NONE;
-    private static AbstractContainerScreen<?> modeScreen;
-    private static final Set<Integer> visited = new HashSet<>();
-    private static double lastX;
-    private static double lastY;
+    private static final DragState drag = new DragState();
     private static int swallowButton = -1;
     private static TweakLogic.MoveAllJob job;
     private static AbstractContainerScreen<?> jobScreen;
@@ -78,6 +76,7 @@ public final class MouseTweaks {
 
     /** Call once at startup. Switches the tweaks off, with one log line, when the Mouse Tweaks mod is loaded. */
     public static void detectOtherMod(boolean mouseTweaksLoaded) {
+        TweakSettings.setDebugSink(ClientConfigGlue::logInfo);
         if (TweakSettings.setOtherModLoaded(mouseTweaksLoaded)) {
             ClientConfigGlue.logInfo("Barely Sorts: the Mouse Tweaks mod is installed, so Barely Sorts' own mouse "
                     + "tweaks are switched off");
@@ -116,14 +115,14 @@ public final class MouseTweaks {
 
     // ---- the menu as the tweak logic sees it ----
 
-    private static final class Menu implements TweakSlots, TweakClicks {
+    private static final class Raw implements TweakSlots, TweakClicks {
         private final AbstractContainerScreen<?> screen;
         private final AbstractContainerMenu menu;
         private final Set<Integer> locked;
         private final Map<String, ItemStack> samples = new HashMap<>();
         private final Map<Object, Integer> sides = new IdentityHashMap<>();
 
-        Menu(AbstractContainerScreen<?> screen) {
+        Raw(AbstractContainerScreen<?> screen) {
             this.screen = screen;
             this.menu = screen.getMenu();
             this.locked = ScreenActions.lockedMenuSlots(screen);
@@ -178,6 +177,72 @@ public final class MouseTweaks {
         }
     }
 
+    /** Whether the menu or its screen has its own click handling; remembered per class. */
+    private static final Map<Class<?>, Boolean> CUSTOM_CLICKS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean customClicks(AbstractContainerScreen<?> screen) {
+        return CUSTOM_CLICKS.computeIfAbsent(screen.getMenu().getClass(), menuClass ->
+                TweakRules.declaresClickOverride(menuClass, AbstractContainerMenu.class,
+                        net.minecraft.world.entity.player.Player.class))
+                || CUSTOM_CLICKS.computeIfAbsent(screen.getClass(), screenClass ->
+                TweakRules.declaresClickOverride(screenClass, AbstractContainerScreen.class,
+                        net.minecraft.world.entity.player.Player.class) || declaresSlotClicked(screenClass));
+    }
+
+    /** A screen that overrides {@code slotClicked} (found by its parameters: Slot, int, int, and the click type). */
+    private static boolean declaresSlotClicked(Class<?> screenClass) {
+        for (Class<?> c = screenClass; c != null && c != AbstractContainerScreen.class; c = c.getSuperclass()) {
+            if (c.getName().startsWith("net.minecraft.")) {
+                continue;
+            }
+            for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                Class<?>[] p = m.getParameterTypes();
+                if (p.length == 4 && p[0] == Slot.class && p[1] == int.class && p[2] == int.class) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The role a mod gave this slot (by interface or by registered class), or null. */
+    private static com.itmecasey.barelysorts.api.TweakRole explicitRole(Slot slot) {
+        if (slot instanceof com.itmecasey.barelysorts.api.TweakSlot marked) {
+            return marked.tweakRole();
+        }
+        List<String> names = new ArrayList<>();
+        for (Class<?> c = slot.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            names.add(c.getName());
+        }
+        return com.itmecasey.barelysorts.tweaks.TweakRoles.find(names);
+    }
+
+    /** The menu as the tweaks see it: the raw slots with {@link GuardedSlots} applied, and clicks sent to the game. */
+    private static final class Menu implements TweakSlots, TweakClicks {
+        private final Raw raw;
+        private final TweakSlots guarded;
+
+        Menu(AbstractContainerScreen<?> screen) {
+            this.raw = new Raw(screen);
+            AbstractContainerMenu menu = screen.getMenu();
+            net.minecraft.world.entity.player.Player player = Minecraft.getInstance().player;
+            this.guarded = new GuardedSlots(raw, customClicks(screen),
+                    i -> menu.getSlot(i).container == player.getInventory(), i -> explicitRole(menu.getSlot(i)));
+        }
+
+        String keyOf(ItemStack stack) { return raw.keyOf(stack); }
+        @Override public int size() { return guarded.size(); }
+        @Override public String key(int slot) { return guarded.key(slot); }
+        @Override public int count(int slot) { return guarded.count(slot); }
+        @Override public int limit(int slot, String key) { return guarded.limit(slot, key); }
+        @Override public int side(int slot) { return guarded.side(slot); }
+        @Override public int y(int slot) { return guarded.y(slot); }
+        @Override public boolean output(int slot) { return guarded.output(slot); }
+        @Override public boolean canTake(int slot) { return guarded.canTake(slot); }
+        @Override public boolean locked(int slot) { return guarded.locked(slot); }
+        @Override public void click(int slot, int button, Kind kind) { raw.click(slot, button, kind); }
+    }
+
     private static int slotIndexAt(AbstractContainerScreen<?> screen, double x, double y) {
         Slot slot = ScreenActions.slotUnder(screen, x, y);
         return slot == null || !slot.isActive() ? -1 : slot.index;
@@ -186,9 +251,7 @@ public final class MouseTweaks {
     // ---- events ----
 
     private static void reset() {
-        mode = Mode.NONE;
-        modeScreen = null;
-        visited.clear();
+        drag.reset("new press");
     }
 
     /**
@@ -198,6 +261,11 @@ public final class MouseTweaks {
     public static boolean onPress(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button,
                                   boolean ctrl, boolean shift) {
         reset();
+        if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            drag.pressed(button == InputConstants.MOUSE_BUTTON_RIGHT);
+        }
+        TweakSettings.debug("press button " + button + " at " + (int) mouseX + "," + (int) mouseY + " ctrl=" + ctrl + " shift=" + shift
+                + " handles=" + handles(screen) + " slot=" + slotIndexAt(screen, mouseX, mouseY));
         if (!handles(screen)) {
             return false;
         }
@@ -230,11 +298,8 @@ public final class MouseTweaks {
             return false;
         }
         if (left && shift && !ctrl && cfg.lmbTweakWithoutItem() && carried.isEmpty() && !m.output(hovered)) {
-            mode = Mode.SHIFT;
-            modeScreen = screen;
-            visited.add(hovered);
-            lastX = mouseX;
-            lastY = mouseY;
+            drag.start(DragState.Mode.SHIFT, screen, hovered, mouseX, mouseY);
+            TweakSettings.debug("drag " + DragState.Mode.SHIFT + " started on slot " + hovered);
             TweakLogic.quickMove(m, hovered, m);
             swallowButton = button;
             return true;
@@ -243,21 +308,15 @@ public final class MouseTweaks {
             if (carried.isEmpty()) {
                 // The game picks the stack up; the drag that follows gathers more of it.
                 if (TweakLogic.movable(m, hovered)) {
-                    mode = Mode.GATHER;
-                    modeScreen = screen;
-                    visited.add(hovered);
-                    lastX = mouseX;
-                    lastY = mouseY;
+                    drag.start(DragState.Mode.GATHER, screen, hovered, mouseX, mouseY);
+            TweakSettings.debug("drag " + DragState.Mode.GATHER + " started on slot " + hovered);
                 }
                 return false;
             }
             if (carriedKey.equals(m.key(hovered))
                     && TweakLogic.gather(m, carriedKey, carried.getCount(), hovered, m)) {
-                mode = Mode.GATHER;
-                modeScreen = screen;
-                visited.add(hovered);
-                lastX = mouseX;
-                lastY = mouseY;
+                drag.start(DragState.Mode.GATHER, screen, hovered, mouseX, mouseY);
+            TweakSettings.debug("drag " + DragState.Mode.GATHER + " started on slot " + hovered);
                 swallowButton = button;
                 return true;
             }
@@ -265,11 +324,8 @@ public final class MouseTweaks {
         }
         if (right && !shift && !ctrl && cfg.rmbTweak() && !carried.isEmpty()
                 && TweakLogic.distribute(m, carriedKey, hovered, m)) {
-            mode = Mode.DISTRIBUTE;
-            modeScreen = screen;
-            visited.add(hovered);
-            lastX = mouseX;
-            lastY = mouseY;
+            drag.start(DragState.Mode.DISTRIBUTE, screen, hovered, mouseX, mouseY);
+            TweakSettings.debug("drag " + DragState.Mode.DISTRIBUTE + " started on slot " + hovered);
             swallowButton = button;
             return true;
         }
@@ -278,9 +334,8 @@ public final class MouseTweaks {
 
     /** A mouse button went up. Returns true when it ends a click the tweaks used, so the loader cancels it. */
     public static boolean onRelease(int button) {
-        if (mode == Mode.DISTRIBUTE ? button == InputConstants.MOUSE_BUTTON_RIGHT
-                : button == InputConstants.MOUSE_BUTTON_LEFT) {
-            reset();
+        if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            TweakSettings.debug("release button " + button + (drag.lastResetReason().isEmpty() ? "" : "; drag ended: " + drag.lastResetReason()));
         }
         if (button == swallowButton) {
             swallowButton = -1;
@@ -301,10 +356,34 @@ public final class MouseTweaks {
         frame(screen, mouseX, mouseY);
     }
 
+    /** Whether a button is physically down, from the version glue (the game's own flag is not kept inside a screen on 26.x). */
+    private static boolean physicallyDown(boolean right) {
+        return glue == null || glue.buttonDown(right);
+    }
+
+    /** Whether the left button is held now, for the older shift drag too. Tracked from the press and release events. */
+    /** Called for every mouse press on a container screen, whether or not anything handles it. */
+    public static void trackPress(int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            drag.pressed(button == InputConstants.MOUSE_BUTTON_RIGHT);
+        }
+    }
+
+    /** Called for every mouse release on a container screen. */
+    public static void trackRelease(int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            drag.released(button == InputConstants.MOUSE_BUTTON_RIGHT);
+        }
+    }
+
+    public static boolean leftHeld() {
+        return testHeld != null ? testHeld : drag.leftDown() && physicallyDown(false);
+    }
+
     private static void frame(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
         if (!handles(screen)) {
             job = null;
-            reset();
+            drag.reset("tweaks not handling this screen");
             return;
         }
         if (job != null) {
@@ -312,35 +391,27 @@ public final class MouseTweaks {
                 job = null;
             }
         }
-        if (mode == Mode.NONE) {
+        if (drag.mode() == DragState.Mode.NONE) {
             return;
         }
-        boolean held = testHeld != null ? testHeld
-                : mode == Mode.DISTRIBUTE ? glue.rightMouseDown() : Compat.leftMouseDown();
+        DragState.Mode mode = drag.mode();
+        boolean right = mode == DragState.Mode.DISTRIBUTE;
         boolean shiftHeld = testShift != null ? testShift : KeyBindings.shiftDown();
-        if (modeScreen != screen || !held || (mode == Mode.SHIFT && !shiftHeld)) {
-            reset();
+        java.util.function.BooleanSupplier physical = testHeld != null ? () -> testHeld : () -> physicallyDown(right);
+        List<Integer> slots = drag.frame(screen, mouseX, mouseY, (x, y) -> slotIndexAt(screen, x, y), physical, shiftHeld);
+        if (drag.mode() == DragState.Mode.NONE) {
+            TweakSettings.debug("drag " + mode + " ended: " + drag.lastResetReason());
             return;
         }
         Menu m = new Menu(screen);
-        List<Integer> path = TweakLogic.crossed(lastX, lastY, mouseX, mouseY, 4,
-                (x, y) -> slotIndexAt(screen, x, y));
-        lastX = mouseX;
-        lastY = mouseY;
-        int handled = 0;
-        for (int slot : path) {
-            if (handled >= MAX_SLOTS_PER_FRAME) {
-                break;
-            }
-            if (!visited.add(slot)) {
-                continue;
-            }
-            handled++;
+        for (int slot : slots) {
             ItemStack carried = screen.getMenu().getCarried();
+            TweakSettings.debug("drag " + mode + " over slot " + slot);
             switch (mode) {
                 case DISTRIBUTE -> {
                     if (carried.isEmpty()) {
-                        reset();
+                        drag.reset("cursor empty");
+                        TweakSettings.debug("drag ended: cursor empty");
                         return;
                     }
                     TweakLogic.distribute(m, m.keyOf(carried), slot, m);
@@ -355,6 +426,23 @@ public final class MouseTweaks {
                 }
             }
         }
+    }
+
+    /** Dev tour only: the menu slot indexes the tweaks may use on this screen. */
+    public static List<Integer> usableSlotsForTest(AbstractContainerScreen<?> screen) {
+        Menu m = new Menu(screen);
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < m.size(); i++) {
+            if (!m.output(i)) {
+                out.add(i);
+            }
+        }
+        return out;
+    }
+
+    /** Dev tour only: whether the screen counts as having its own click handling. */
+    public static boolean customClicksForTest(AbstractContainerScreen<?> screen) {
+        return customClicks(screen);
     }
 
     /** The wheel turned over the screen. Returns true when it moved items, so the loader cancels the scroll. */

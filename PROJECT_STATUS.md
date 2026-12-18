@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-17
+Updated: 2026-12-18
 Summary: The void list is released as beta on every Minecraft version; the 2026.12.3 file for 1.20.1 still needs its NeoForge tag on CurseForge.
 Spend: none
 
@@ -87,8 +87,10 @@ Spend: none
 - [x] Wiring for Forge, NeoForge and Fabric on every version that has the loader: events, scroll, config section `tweaks` in the loader's own config (Fabric writes the same section), opt-out API (w:4)
 - [x] Settings popup rows: Mouse tweaks on/off and Wheel direction (w:1)
 - [x] All 14 loader builds compile (Forge 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3; NeoForge 1.21.1, 26.1.2, 26.2, 26.3; Fabric 1.20.1, 1.21.1, 26.1.2, 26.2, 26.3) (w:3)
-- [x] Headless client tour part `tweaks` (21 checks, drives every feature through the handlers) passes with 0 failures on Forge 26.3, NeoForge 26.3, NeoForge 1.21.1, Forge 1.20.1, NeoForge 26.1.2, NeoForge 26.2, Fabric 26.3 and Fabric 1.21.1 (w:3)
+- [x] Headless client tour part `tweaks` (27 checks, includes a stand-in menu with its own clicks) passes with 0 failures on NeoForge 26.3, NeoForge 1.21.1 and Forge 1.20.1 after the drag fix (earlier 21-check runs also passed on Forge 26.3, NeoForge 26.1.2, 26.2 and Fabric 26.3, 1.21.1); the tour fakes the held button, so the real drag input path is unseen until Casey plays it (w:3)
 - [~] Not client-run: Forge 1.21.1, 26.1.2, 26.2; Fabric 1.20.1, 26.1.2, 26.2 (they compile and share the glue and wiring of a run build) (w:1)
 - [x] Docs: docs/MOUSE_TWEAKS.md and CHANGELOG (w:1)
-- [~] Viewer and mod screens: viewers act outside the slots so the tweaks do not touch them (by reading, not tried with a viewer installed); Barely Storage and Barely Crafting start opted out; Thorough Chests uses plain slots (not tried) (w:2)
+- [~] Viewer and mod screens: viewers act outside the slots so the tweaks do not touch them (by reading, not tried with a viewer installed); menus that override `clicked` (Barely Storage, Barely Crafting) are detected and limited to the player inventory with quick-move only, by unit tests and a stand-in menu in the tour; their real screens are NOT client-verified; Thorough Chests uses plain slots (not tried) (w:2)
+- [x] Drag input fixed: 26.x does not keep the left-button flag while a screen is open, so drags ended at once; presses and releases are tracked from the events, a version poll only catches a missed release; `[tweaks] debug` logs each step; DragState regression tests without faked button state (8 tests) (w:2)
+- [ ] Casey confirms shift-drag, right-drag and left-drag work in the real game after this fix (w:1)
 - [ ] Casey plays it with a real mouse and keyboard (w:2)

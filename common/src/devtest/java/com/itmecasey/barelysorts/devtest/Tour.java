@@ -554,7 +554,10 @@ public final class Tour {
     }
 
     private static void release(int button) throws Exception {
-        onClient(() -> com.itmecasey.barelysorts.client.MouseTweaks.onRelease(button));
+        onClient(() -> {
+            com.itmecasey.barelysorts.client.MouseTweaks.trackRelease(button);
+            com.itmecasey.barelysorts.client.MouseTweaks.onRelease(button);
+        });
     }
 
     private static void frameAt(int menuIndex) throws Exception {
@@ -626,20 +629,22 @@ public final class Tour {
         frameAt(11);
         frameAt(12);
         frameAt(13);
-        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
         release(right);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
         Thread.sleep(500);
         check("right-drag puts one item in each slot crossed",
                 menuCount(10) == 1 && menuCount(11) == 1 && menuCount(12) == 1 && menuCount(13) == 1);
+        log("DEBUG cursor after right-drag=" + screen().getMenu().getCarried().getCount() + " slots=" + menuCount(10) + "," + menuCount(11) + "," + menuCount(12) + "," + menuCount(13) + "," + menuCount(14));
         check("right-drag keeps the rest on the cursor", screen().getMenu().getCarried().getCount() == 16);
 
         // Left-drag gather: with dirt in hand, press on a dirt stack and drag over the other one.
         com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(true, false);
         check("left press on same item used", press(33, InputConstants.MOUSE_BUTTON_LEFT, false, false));
         frameAt(34);
-        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
         release(InputConstants.MOUSE_BUTTON_LEFT);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
         Thread.sleep(500);
+        log("DEBUG cursor after gather=" + screen().getMenu().getCarried().getCount() + " s33=" + menuCount(33) + " s34=" + menuCount(34));
         check("left-drag gathers the same item", screen().getMenu().getCarried().getCount() == 16 + 20 + 20
                 && menuCount(33) == 0 && menuCount(34) == 0);
 
@@ -649,8 +654,8 @@ public final class Tour {
         com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(true, true);
         check("shift press used", press(28, InputConstants.MOUSE_BUTTON_LEFT, false, true));
         frameAt(30);
-        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
         release(InputConstants.MOUSE_BUTTON_LEFT);
+        com.itmecasey.barelysorts.client.MouseTweaks.setTestInput(null, null);
         Thread.sleep(500);
         check("shift-drag quick-moved the iron", total(server, "iron_ingot") == 0 && chestCount(server, pos, "iron_ingot") == 4);
 
@@ -660,7 +665,47 @@ public final class Tour {
                 && !press(27, InputConstants.MOUSE_BUTTON_LEFT, true, false));
         com.itmecasey.barelysorts.client.MouseTweaks.detectOtherMod(false);
         check("back on afterwards", com.itmecasey.barelysorts.client.MouseTweaks.available());
+        // A menu with its own click handling (declares a clicked method of its own): only the player's inventory takes part.
+        command("item replace entity @p container.9 with minecraft:cobblestone 10");
+        Thread.sleep(500);
+        net.minecraft.world.inventory.ChestMenu custom = new CustomClickMenu(mc.player.getInventory());
+        onClient(() -> setScreen(new net.minecraft.client.gui.screens.inventory.ContainerScreen(custom,
+                mc.player.getInventory(), net.minecraft.network.chat.Component.literal("custom"))));
+        Thread.sleep(800);
+        var cs = screen();
+        check("menu with its own clicks is detected", com.itmecasey.barelysorts.client.MouseTweaks.customClicksForTest(cs));
+        java.util.List<Integer> usable = com.itmecasey.barelysorts.client.MouseTweaks.usableSlotsForTest(cs);
+        boolean onlyInventory = true;
+        for (int i = 0; i < 27; i++) {
+            onlyInventory &= !usable.contains(i);
+        }
+        check("custom slots are skipped, inventory slots are not", onlyInventory && usable.contains(27) && usable.contains(62));
+        int[] cg = slotGui(27);
+        boolean[] wheel = new boolean[1];
+        onClient(() -> wheel[0] = com.itmecasey.barelysorts.client.MouseTweaks.onScroll(screen(), cg[0], cg[1], -1));
+        check("wheel is off on a menu with its own clicks", !wheel[0]);
+        check("ctrl+click on it moves nothing", !press(27, InputConstants.MOUSE_BUTTON_LEFT, true, false) || menuCount(27) == 10);
+        release(InputConstants.MOUSE_BUTTON_LEFT);
+        com.itmecasey.barelysorts.api.BarelySortsApi.tweakRole("net.minecraft.world.inventory.Slot", "NORMAL");
+        check("a NORMAL role from a mod opts slots in", com.itmecasey.barelysorts.client.MouseTweaks.usableSlotsForTest(cs).contains(0));
+        onClient(() -> wheel[0] = com.itmecasey.barelysorts.client.MouseTweaks.onScroll(screen(), cg[0], cg[1], -1));
+        check("wheel works once the slots opt in", wheel[0]);
+        com.itmecasey.barelysorts.tweaks.TweakRoles.clear();
+        onClient(() -> setScreen(null));
+
         log("TWEAKS DONE failures=" + failures);
+    }
+
+    /** A chest-shaped menu that declares a clicked method of its own, standing in for a terminal or station menu. */
+    private static final class CustomClickMenu extends net.minecraft.world.inventory.ChestMenu {
+        CustomClickMenu(net.minecraft.world.entity.player.Inventory inventory) {
+            super(net.minecraft.world.inventory.MenuType.GENERIC_9x3, 99, inventory,
+                    new net.minecraft.world.SimpleContainer(27), 3);
+        }
+
+        /** Different from the game's own signature on purpose: only its shape is looked at. */
+        public void clicked(int slot, int button, Object input, net.minecraft.world.entity.player.Player player) {
+        }
     }
 
     private static void clickGuiSlot(int menuIndex) throws Exception {

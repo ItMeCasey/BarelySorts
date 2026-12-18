@@ -21,6 +21,7 @@ final class ForgeConfig {
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> OVERRIDES;
     private static final ForgeConfigSpec.BooleanValue T_ENABLED, T_RMB, T_LMB_WITH, T_LMB_WITHOUT, T_WHEEL, T_CTRL, T_CTRL_SHIFT;
     private static final ForgeConfigSpec.ConfigValue<String> T_DIRECTION, T_ORDER, T_SCALING;
+    private static final ForgeConfigSpec.BooleanValue T_DEBUG;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -52,6 +53,7 @@ final class ForgeConfig {
         T_DIRECTION = b.comment(TweakConfig.DIRECTION_COMMENT).defineInList(TweakConfig.DIRECTION, "NORMAL", TweakConfig.DIRECTIONS);
         T_ORDER = b.comment(TweakConfig.ORDER_COMMENT).defineInList(TweakConfig.ORDER, "FIRST_TO_LAST", TweakConfig.ORDERS);
         T_SCALING = b.comment(TweakConfig.SCALING_COMMENT).defineInList(TweakConfig.SCALING, "PROPORTIONAL", TweakConfig.SCALINGS);
+        T_DEBUG = b.comment(TweakConfig.DEBUG_COMMENT).define(TweakConfig.DEBUG, false);
         b.pop();
         SPEC = b.build();
     }
@@ -71,6 +73,10 @@ final class ForgeConfig {
                 T_CTRL.get(), T_CTRL_SHIFT.get(), T_DIRECTION.get(), T_ORDER.get(), T_SCALING.get());
     }
 
+    static boolean readDebug() {
+        return T_DEBUG.get();
+    }
+
     static void writeTweaks(TweakConfig t) {
         T_ENABLED.set(t.enabled());
         T_RMB.set(t.rmbTweak());
@@ -82,6 +88,7 @@ final class ForgeConfig {
         T_DIRECTION.set(t.wheelScrollDirection().name());
         T_ORDER.set(t.wheelSearchOrder().name());
         T_SCALING.set(t.scrollItemScaling().name());
+        T_DEBUG.set(com.itmecasey.barelysorts.tweaks.TweakSettings.debug());
         SPEC.save();
     }
 

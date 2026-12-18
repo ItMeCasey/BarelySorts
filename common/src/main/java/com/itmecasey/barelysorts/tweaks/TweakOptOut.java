@@ -8,12 +8,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * class name of the screen or its menu, or a pattern with a leading or trailing {@code *}.
  */
 public final class TweakOptOut {
-    /**
-     * Screens whose slots are not plain inventory slots (virtual item lists, recipe grids with their own click rules)
-     * start opted out: Barely Storage and Barely Crafting.
-     */
-    private static final List<String> PATTERNS = new CopyOnWriteArrayList<>(List.of(
-            "com.itmecasey.barelystorage.*", "com.itmecasey.barelycrafting.*"));
+    private static final List<String> PATTERNS = new CopyOnWriteArrayList<>();
 
     private TweakOptOut() {
     }

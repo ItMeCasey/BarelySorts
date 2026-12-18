@@ -9,6 +9,9 @@ public final class TweakSettings {
 
     private static volatile TweakConfig config = TweakConfig.defaults();
     private static volatile boolean otherModLoaded;
+    private static volatile boolean debug;
+    private static volatile java.util.function.Consumer<String> debugSink = s -> {
+    };
 
     private TweakSettings() {
     }
@@ -29,6 +32,25 @@ public final class TweakSettings {
     public static void update(TweakConfig newConfig) {
         config = newConfig;
         store.accept(newConfig);
+    }
+
+    public static void setDebug(boolean on) {
+        debug = on;
+    }
+
+    public static boolean debug() {
+        return debug;
+    }
+
+    public static void setDebugSink(java.util.function.Consumer<String> sink) {
+        debugSink = sink;
+    }
+
+    /** Writes one line to the log when the debug option is on. */
+    public static void debug(String line) {
+        if (debug) {
+            debugSink.accept("Barely Sorts tweaks: " + line);
+        }
     }
 
     public static TweakConfig get() {

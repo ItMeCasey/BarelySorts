@@ -59,4 +59,17 @@ public final class BarelySortsApi {
     public static void noMouseTweaks(String match) {
         com.itmecasey.barelysorts.tweaks.TweakOptOut.add(match);
     }
+
+    /**
+     * Tells the mouse tweaks what the slots of a class are. {@code slotClass} is a full or simple slot class name, or a
+     * pattern with a leading or trailing {@code *}; {@code role} is NORMAL, OUTPUT, VIEW, GHOST or SKIP. On a menu with
+     * its own click handling, only NORMAL slots and the player's inventory take part. Call it on the client. A slot
+     * class can also implement {@link TweakSlot}.
+     */
+    public static void tweakRole(String slotClass, String role) {
+        TweakRole parsed = TweakRole.parse(role);
+        if (parsed != null) {
+            com.itmecasey.barelysorts.tweaks.TweakRoles.add(slotClass, parsed);
+        }
+    }
 }

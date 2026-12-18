@@ -144,6 +144,7 @@ public final class ClientConfigGlue {
             text = "";
         }
         com.itmecasey.barelysorts.tweaks.TweakSettings.set(Toml.readTweaks(text));
+        com.itmecasey.barelysorts.tweaks.TweakSettings.setDebug(Toml.readDebug(text));
         com.itmecasey.barelysorts.tweaks.TweakSettings.setStore(t -> {
             try {
                 Toml.save(file, Toml.read(Files.isRegularFile(file) ? Files.readString(file) : ""), t);

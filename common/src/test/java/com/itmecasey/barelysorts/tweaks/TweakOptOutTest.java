@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TweakOptOutTest {
     @Test
-    void storageAndCraftingScreensStartOptedOutButChestsDoNot() {
-        assertTrue(TweakOptOut.matches(List.of("com.itmecasey.barelystorage.client.TerminalScreen"), null));
-        assertTrue(TweakOptOut.matches(List.of("com.itmecasey.barelycrafting.menu.StationMenu"), null));
+    void nothingIsOptedOutByDefault() {
+        assertFalse(TweakOptOut.matches(List.of("com.itmecasey.barelystorage.client.TerminalScreen"), null));
+        assertFalse(TweakOptOut.matches(List.of("com.itmecasey.barelycrafting.menu.StationMenu"), null));
         assertFalse(TweakOptOut.matches(List.of("net.minecraft.world.inventory.ChestMenu"), "minecraft:generic_9x3"));
     }
 

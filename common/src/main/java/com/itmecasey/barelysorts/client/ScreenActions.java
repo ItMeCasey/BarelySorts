@@ -164,6 +164,7 @@ public final class ScreenActions {
 
     /** Returns true when the click was used, so the loader can cancel it. */
     public static boolean mouseButton(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
+        MouseTweaks.trackPress(button);
         noteHotbarClick(screen, mouseX, mouseY);
         if (button == LEFT_BUTTON) {
             swallowRelease = false;
@@ -282,6 +283,7 @@ public final class ScreenActions {
 
     /** Returns true when the release belongs to a click the void panel used, so the loader can cancel it. */
     public static boolean mouseReleased(AbstractContainerScreen<?> screen, double mouseX, double mouseY, int button) {
+        MouseTweaks.trackRelease(button);
         if (MouseTweaks.onRelease(button)) {
             return true;
         }
@@ -396,7 +398,7 @@ public final class ScreenActions {
      */
     private static void updateShiftDrag(AbstractContainerScreen<?> screen, double mouseX, double mouseY) {
         // Shift-drag needs the left mouse button held as well, so moving the mouse with Shift alone does nothing.
-        boolean leftHeld = Compat.leftMouseDown();
+        boolean leftHeld = MouseTweaks.leftHeld();
         if (!KeyBindings.shiftDown() || !leftHeld) {
             dragged.clear();
             dragScreen = null;

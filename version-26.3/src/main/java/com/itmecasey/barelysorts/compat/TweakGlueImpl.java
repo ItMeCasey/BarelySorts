@@ -61,8 +61,10 @@ public final class TweakGlueImpl implements MouseTweaks.Glue {
     }
 
     @Override
-    public boolean rightMouseDown() {
-        return Minecraft.getInstance().mouseHandler.isRightPressed();
+    public boolean buttonDown(boolean right) {
+        // 26.3 reads the mouse through SDL and has no poll reachable here: the press and release events end a drag,
+        // and so does a change of screen.
+        return true;
     }
 
     @Override

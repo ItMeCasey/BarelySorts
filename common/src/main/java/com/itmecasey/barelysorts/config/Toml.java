@@ -124,6 +124,7 @@ public final class Toml {
         entry(b, TweakConfig.DIRECTION_COMMENT, TweakConfig.DIRECTION, quote(t.wheelScrollDirection().name()));
         entry(b, TweakConfig.ORDER_COMMENT, TweakConfig.ORDER, quote(t.wheelSearchOrder().name()));
         entry(b, TweakConfig.SCALING_COMMENT, TweakConfig.SCALING, quote(t.scrollItemScaling().name()));
+        entry(b, TweakConfig.DEBUG_COMMENT, TweakConfig.DEBUG, String.valueOf(com.itmecasey.barelysorts.tweaks.TweakSettings.debug()));
         return b.toString();
     }
 
@@ -147,6 +148,20 @@ public final class Toml {
                 flag(v, TweakConfig.CTRL_CLICK, d.ctrlClickRestock()),
                 flag(v, TweakConfig.CTRL_SHIFT_CLICK, d.ctrlShiftClickMoveAll()),
                 v.get(TweakConfig.DIRECTION), v.get(TweakConfig.ORDER), v.get(TweakConfig.SCALING));
+    }
+
+    /** The {@code debug} option of the {@code [tweaks]} section (false when missing). */
+    public static boolean readDebug(String text) {
+        boolean on = false;
+        for (String raw : text.split("\\R")) {
+            String line = raw.strip();
+            if (line.startsWith("[") && line.endsWith("]")) {
+                on = line.substring(1, line.length() - 1).strip().equals(TweakConfig.SECTION);
+            } else if (on && line.startsWith(TweakConfig.DEBUG + " ") && line.indexOf('=') > 0) {
+                return Boolean.parseBoolean(unquote(line.substring(line.indexOf('=') + 1)).strip());
+            }
+        }
+        return false;
     }
 
     private static boolean flag(java.util.Map<String, String> v, String key, boolean fallback) {

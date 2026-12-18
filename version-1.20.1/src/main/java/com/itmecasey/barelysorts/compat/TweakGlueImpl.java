@@ -61,8 +61,10 @@ public final class TweakGlueImpl implements MouseTweaks.Glue {
     }
 
     @Override
-    public boolean rightMouseDown() {
-        return Minecraft.getInstance().mouseHandler.isRightPressed();
+    public boolean buttonDown(boolean right) {
+        return org.lwjgl.glfw.GLFW.glfwGetMouseButton(com.itmecasey.barelysorts.Compat.windowHandle(),
+                right ? org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT : org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT)
+                == org.lwjgl.glfw.GLFW.GLFW_PRESS;
     }
 
     @Override
