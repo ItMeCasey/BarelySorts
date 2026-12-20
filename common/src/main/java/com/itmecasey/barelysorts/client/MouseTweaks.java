@@ -31,7 +31,7 @@ import java.util.Set;
 /**
  * Mouse tweaks on container screens: right-drag spreads one item per slot, left-drag gathers the same item into the
  * cursor stack, Shift+left-drag quick-moves every slot crossed, the wheel moves single items between inventories,
- * Ctrl+click tops up existing stacks in the other inventory, and Ctrl+Shift+click moves every item of that type.
+ * Ctrl+click moves one item at a time into the other inventory, and Ctrl+Shift+click moves every item of that type.
  * Everything is sent as ordinary container clicks, so any server accepts it. The logic is in {@link TweakLogic}; this
  * class reads the game's menu, tracks which drag is running, and forwards the loader layers' screen events.
  */
@@ -291,7 +291,7 @@ public final class MouseTweaks {
                 return true;
             }
             if (!shift && cfg.ctrlClickRestock()) {
-                TweakLogic.restock(m, hovered, m);
+                TweakLogic.pushOne(m, hovered, cfg.wheelSearchOrder(), m);
                 swallowButton = button;
                 return true;
             }

@@ -5,9 +5,9 @@ import com.itmecasey.barelycore.api.gui.Glyph;
 import net.minecraft.network.chat.Component;
 
 /**
- * The three small buttons on every inventory group, made of Barely Core's glyph button and Core's glyphs: sort, the
- * group menu and the settings. Core draws them and shows the name when the pointer rests on one; clicks are decided
- * by {@link ScreenActions}, which knows where the group is.
+ * The two small buttons on every inventory group, made of Barely Core's glyph button and Core's glyphs: sort and the
+ * group menu. Core draws them and shows the name when the pointer rests on one; clicks are decided by
+ * {@link ScreenActions}, which knows where the group is.
  */
 public final class ButtonWidget {
     /** Core's glyph button size less 2 px (Casey's choice); every position and hit test reads this one number. */
@@ -15,7 +15,6 @@ public final class ButtonWidget {
 
     private static GlyphButton sort;
     private static GlyphButton menu;
-    private static GlyphButton settings;
 
     private ButtonWidget() {
     }
@@ -36,24 +35,12 @@ public final class ButtonWidget {
         return menu;
     }
 
-    private static GlyphButton settings() {
-        if (settings == null) {
-            settings = GlyphButton.plain(0, 0, SIZE, Glyph.SETTINGS, () -> false, () -> {
-            }, Component.literal("Settings"));
-        }
-        return settings;
-    }
-
     public static void drawSort(Draw g, int x, int y, double mouseX, double mouseY) {
         place(g, sort(), x, y, mouseX, mouseY);
     }
 
     public static void drawMenu(Draw g, int x, int y, double mouseX, double mouseY) {
         place(g, menu(), x, y, mouseX, mouseY);
-    }
-
-    public static void drawSettings(Draw g, int x, int y, double mouseX, double mouseY) {
-        place(g, settings(), x, y, mouseX, mouseY);
     }
 
     private static void place(Draw g, GlyphButton button, int x, int y, double mouseX, double mouseY) {

@@ -86,7 +86,7 @@ public record Group(String name, String settingsKey, List<Slot> slots, int left,
         return mouseX >= left - 2 && mouseX < right + 2 && mouseY >= top - 2 && mouseY < bottom + 2;
     }
 
-    /** The three buttons sit over the group's top-right corner, just above its top row of slots: settings, sort, menu. */
+    /** The two buttons sit over the group's top-right corner, just above its top row of slots: sort, menu. */
     public int menuButtonX() {
         return right - ButtonWidget.SIZE;
     }
@@ -100,14 +100,6 @@ public record Group(String name, String settingsKey, List<Slot> slots, int left,
     }
 
     public int sortButtonY() {
-        return menuButtonY();
-    }
-
-    public int settingsButtonX() {
-        return sortButtonX() - ButtonWidget.SIZE - 2;
-    }
-
-    public int settingsButtonY() {
         return menuButtonY();
     }
 }

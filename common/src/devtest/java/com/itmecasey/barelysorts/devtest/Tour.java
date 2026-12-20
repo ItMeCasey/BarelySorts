@@ -550,8 +550,8 @@ public final class Tour {
         openChest(server, pos);
         shot("settings_buttons");
         Group chest = group("container");
-        check("the container group has the sort, menu and settings buttons side by side",
-                chest.settingsButtonX() < chest.sortButtonX() && chest.sortButtonX() < chest.menuButtonX());
+        check("the container group has the sort and menu buttons side by side",
+                chest.sortButtonX() < chest.menuButtonX());
 
         // The sort button is a Barely Core glyph button: one click sorts the chest.
         click(chest, true);
@@ -565,13 +565,13 @@ public final class Tour {
         click(chest, false);
         Thread.sleep(300);
 
-        // The settings button opens Barely Core's settings screen.
-        clickGui(chest.settingsButtonX() + 6, chest.settingsButtonY() + 6, LEFT);
+        // The Settings row in the menu popup opens Barely Core's settings screen.
+        openPopupRow("container", -1);
         Thread.sleep(1200);
         Object current = currentScreen();
         String name = current == null ? "null" : current.getClass().getName();
         log("screen after settings click: " + name);
-        check("settings button opens a Barely Core screen", name.startsWith("com.itmecasey.barelycore."));
+        check("settings menu option opens a Barely Core screen", name.startsWith("com.itmecasey.barelycore."));
         shot("settings_screen");
         var entries = com.itmecasey.barelycore.api.config.BarelyCoreConfigs.entries("barelysorts");
         java.util.Set<String> sections = new java.util.TreeSet<>();
@@ -650,17 +650,17 @@ public final class Tour {
         // Menu indexes: chest 0..26, player main 27..53 (inventory index 9 is menu 27).
         check("tweaks are available", com.itmecasey.barelysorts.client.MouseTweaks.available());
 
-        // Ctrl+click: cobblestone tops up the two chest stacks (6 fit), iron has no match so nothing moves.
+        // Ctrl+click: moves one item at a time into the other inventory (existing stack first, then an empty slot).
         check("ctrl+click used", press(27, InputConstants.MOUSE_BUTTON_LEFT, true, false));
         release(InputConstants.MOUSE_BUTTON_LEFT);
         Thread.sleep(600);
-        check("ctrl+click tops up stacks", menuCount(0) == 64 && menuCount(1) == 64 && menuCount(27) == 4);
+        check("ctrl+click moves one item", menuCount(0) == 61 && menuCount(1) == 62 && menuCount(27) == 9);
         check("ctrl+click leaves the cursor empty", screen().getMenu().getCarried().isEmpty());
-        check("ctrl+click server agrees", chestCount(server, pos, "cobblestone") == 128 && total(server, "cobblestone") == 4);
+        check("ctrl+click server agrees", chestCount(server, pos, "cobblestone") == 123 && total(server, "cobblestone") == 9);
         press(28, InputConstants.MOUSE_BUTTON_LEFT, true, false);
         release(InputConstants.MOUSE_BUTTON_LEFT);
         Thread.sleep(400);
-        check("ctrl+click without a match moves nothing", menuCount(28) == 4 && chestCount(server, pos, "iron_ingot") == 0);
+        check("ctrl+click moves one without a match", menuCount(28) == 3 && chestCount(server, pos, "iron_ingot") == 1);
 
         // Ctrl+Shift+click: every diamond stack goes to the chest.
         press(29, InputConstants.MOUSE_BUTTON_LEFT, true, true);
@@ -671,7 +671,7 @@ public final class Tour {
         }
         Thread.sleep(600);
         check("ctrl+shift+click moves every diamond", total(server, "diamond") == 0 && chestCount(server, pos, "diamond") == 9);
-        check("ctrl+shift+click leaves other items", total(server, "iron_ingot") == 4);
+        check("ctrl+shift+click leaves other items", total(server, "iron_ingot") == 3);
 
         // Wheel: scroll down over the player's dirt moves one into the chest; scroll up over it brings one back.
         boolean[] used = new boolean[1];
@@ -1036,7 +1036,7 @@ public final class Tour {
 
     private static void openVoidPanel(String name) throws Exception {
         if (ScreenActions.voidTargetScreen() == null) {
-            openPopupRow(name, -1);
+            openPopupRow(name, -2);
         }
         check("void panel open for " + name, ScreenActions.voidTargetArea() != null);
     }

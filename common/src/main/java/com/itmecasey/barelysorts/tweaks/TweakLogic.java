@@ -252,7 +252,7 @@ public final class TweakLogic {
     }
 
     /** One item from the hovered slot into the other inventory: an existing stack first, then an empty slot. */
-    private static boolean pushOne(TweakSlots s, int src, SearchOrder order, TweakClicks c) {
+    public static boolean pushOne(TweakSlots s, int src, SearchOrder order, TweakClicks c) {
         if (!movable(s, src)) {
             return false;
         }

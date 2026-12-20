@@ -141,9 +141,6 @@ public final class ScreenActions {
             if (CoreSettings.showGroupButton()) {
                 ButtonWidget.drawMenu(graphics, group.menuButtonX(), group.menuButtonY(), mouseX, mouseY);
             }
-            if (CoreSettings.showSettingsButton()) {
-                ButtonWidget.drawSettings(graphics, group.settingsButtonX(), group.settingsButtonY(), mouseX, mouseY);
-            }
             drawMarked(graphics, screen, group);
             if (isPopupOpen(screen, group)) {
                 renderPopup(graphics, group, mouseX, mouseY);
@@ -194,9 +191,13 @@ public final class ScreenActions {
             for (Group group : Group.of(screen)) {
                 if (isPopupOpen(screen, group) && insidePopup(group, mouseX, mouseY)) {
                     int row = (int) ((mouseY - popupTop(group)) / ROW_HEIGHT);
+                    int lastRow = rowCount(group) - 1;
                     if (row == ROW_SLOTS) {
                         startSelecting(screen, group);
-                    } else if (row == rowCount(group) - 1) {
+                    } else if (row == lastRow) {
+                        closePopup();
+                        ScreenOpener.open(BarelyCoreClient.createConfigScreen(CoreSettings.MOD_ID, screen));
+                    } else if (row == lastRow - 1) {
                         openVoid(screen, group);
                     } else {
                         toggle(group, row);
@@ -255,12 +256,6 @@ public final class ScreenActions {
             }
         }
         for (Group group : Group.of(screen)) {
-            if (button == LEFT_BUTTON && CoreSettings.showSettingsButton()
-                    && ButtonWidget.inside(mouseX, mouseY, group.settingsButtonX(), group.settingsButtonY())) {
-                closePopup();
-                ScreenOpener.open(BarelyCoreClient.createConfigScreen(CoreSettings.MOD_ID, screen));
-                return true;
-            }
             if (button == LEFT_BUTTON && CoreSettings.showGroupButton()
                     && ButtonWidget.inside(mouseX, mouseY, group.menuButtonX(), group.menuButtonY())) {
                 togglePopup(screen, group);
@@ -721,9 +716,9 @@ public final class ScreenActions {
         return group.menuButtonY() + ButtonWidget.SIZE + 2;
     }
 
-    /** The player group has five rows (it has the tool swap setting); the others have four. The void list is last. */
+    /** The player group has six rows (it has the tool swap setting); the others have five. Settings is last. */
     private static int rowCount(Group group) {
-        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 5 : 4;
+        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 6 : 5;
     }
 
     private static int popupHeight(Group group) {
@@ -760,6 +755,7 @@ public final class ScreenActions {
             labels.add(toolsLabel(settings));
         }
         labels.add("Void: " + VoidLists.get(group.settingsKey()).size());
+        labels.add("Settings");
         return labels;
     }
 
