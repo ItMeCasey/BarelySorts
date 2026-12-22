@@ -2,6 +2,7 @@ package com.itmecasey.barelysorts.compat;
 
 import com.itmecasey.barelysorts.Compat;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Style;
@@ -27,6 +28,11 @@ public final class CompatImpl implements Compat.Api {
     @Override
     public Style smallFont() {
         return Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath("barelysorts", "small"));
+    }
+
+    @Override
+    public void overlay(ServerPlayer player, Component message) {
+        player.displayClientMessage(message, true);
     }
 
     @Override

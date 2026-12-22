@@ -42,10 +42,30 @@ public record Group(String name, String settingsKey, List<Slot> slots, int left,
         if (!playerMain.isEmpty() && Sorter.isGroupSupported(screen.getMenu(), Sorter.GROUP_PLAYER)) {
             groups.add(bounds(Sorter.GROUP_PLAYER, "player", playerMain, screen));
         }
-        if (!container.isEmpty() && Sorter.isGroupSupported(screen.getMenu(), Sorter.GROUP_CONTAINER)) {
+        // A container with an output slot (a furnace, a machine) gets no buttons at all.
+        boolean hasOutput = screen.getMenu().slots.stream()
+                .anyMatch(slot -> slot.container == main && Sorter.isResultSlot(slot));
+        if (!container.isEmpty() && !hasOutput && Sorter.isGroupSupported(screen.getMenu(), Sorter.GROUP_CONTAINER)) {
             groups.add(bounds(Sorter.GROUP_CONTAINER, containerKey(screen), container, screen));
         }
+        // Buttons never sit on an output slot, wherever a screen puts it: such a group goes without.
+        groups.removeIf(group -> group.buttonsCoverOutput(screen));
         return groups;
+    }
+
+    private boolean buttonsCoverOutput(AbstractContainerScreen<?> screen) {
+        int guiLeft = Platform.guiOrigin().left(screen);
+        int guiTop = Platform.guiOrigin().top(screen);
+        for (Slot slot : screen.getMenu().slots) {
+            int x = guiLeft + slot.x;
+            int y = guiTop + slot.y;
+            // The slot with its one pixel frame against the two buttons and the gap between them.
+            if (Sorter.isResultSlot(slot) && x - 1 < right && x + 17 > menuButtonX()
+                    && y - 1 < menuButtonY() + ButtonWidget.SIZE && y + 17 > menuButtonY()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -86,9 +106,9 @@ public record Group(String name, String settingsKey, List<Slot> slots, int left,
         return mouseX >= left - 2 && mouseX < right + 2 && mouseY >= top - 2 && mouseY < bottom + 2;
     }
 
-    /** The two buttons sit over the group's top-right corner, just above its top row of slots: sort, menu. */
+    /** The two buttons sit over the group's top-right corner, just above its top row of slots: menu, sort. */
     public int menuButtonX() {
-        return right - ButtonWidget.SIZE;
+        return sortButtonX() - ButtonWidget.SIZE - 2;
     }
 
     public int menuButtonY() {
@@ -96,7 +116,7 @@ public record Group(String name, String settingsKey, List<Slot> slots, int left,
     }
 
     public int sortButtonX() {
-        return menuButtonX() - ButtonWidget.SIZE - 2;
+        return right - ButtonWidget.SIZE;
     }
 
     public int sortButtonY() {

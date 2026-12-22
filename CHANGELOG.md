@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.7 (every Minecraft version and loader; needs Barely Core 2026.12.19 or later, 2026.12.20 on Forge 26.x)
+
+- The sort and gear buttons never appear on a container with output slots (furnaces, machines) or on top of an output slot.
+- The menu button shows a gear, and it and the sort button have swapped places.
+- The group menu is Barely Core's dropdown list (left-aligned text, no thick border), and the void list panel is drawn with Barely Core's panel, slots and theme colors, with a close button beside the title and a trash can button that clears the list.
+- "Tools: at 1 durability": a tool on its last use with no replacement no longer breaks blocks, hits, or is used up by right-clicking.
+- A broken tool's replacement is put in its slot before anything can be picked up into it, and listed items are voided as they are picked up.
+- Shift+drag and the other mouse tweaks work on the chest side of Thorough Chests again.
+- Two worn-out tools of the same kind no longer trade places every tick with "Tools: at 1 durability" on.
+- Broken tools are replaced again: any other of the same item takes its place, whatever its durability.
+- Void lists are kept per world (the old shared list moves to the first world opened). Voiding can be switched off and on from the menu, the menu button has a red corner while items are being voided, and each voided item shows a short message with a sound.
+
 ## 2026.12.5 (all Minecraft versions and loaders)
 
 - The sort, menu and settings buttons are 2 px smaller.

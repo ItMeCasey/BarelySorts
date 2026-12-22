@@ -3,5 +3,7 @@
   "key.category.barelysorts.keys": "BarelySorts",
   "key.barelysorts.sort": "Sort group under the mouse",
   "key.barelysorts.mark": "Hold to mark slots for deletion",
-  "key.barelysorts.sort_click": "Sort group when clicked (mouse button)"
+  "key.barelysorts.sort_click": "Sort group when clicked (mouse button)",
+  "message.barelysorts.no_tool_swap": "Nothing to swap for",
+  "message.barelysorts.voided": "Voided %s"
 }

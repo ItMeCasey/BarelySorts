@@ -21,7 +21,8 @@ public final class TweakRules {
             }
             for (Method m : c.getDeclaredMethods()) {
                 Class<?>[] p = m.getParameterTypes();
-                if (p.length == 4 && p[0] == int.class && p[1] == int.class && p[3] == playerType
+                // A lambda or bridge the compiler added can have the same shape and is no click handling.
+                if (!m.isSynthetic() && p.length == 4 && p[0] == int.class && p[1] == int.class && p[3] == playerType
                         && !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
                     return true;
                 }

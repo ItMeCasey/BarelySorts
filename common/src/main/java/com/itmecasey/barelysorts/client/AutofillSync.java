@@ -17,6 +17,7 @@ public final class AutofillSync {
     /** Sends the saved "player" group settings and void list to the server. Called on join. */
     public static void sendSaved() {
         send(ClientSettings.get(Sorter.GROUP_PLAYER));
+        VoidLists.reload();
         sendPlayerVoid();
     }
 
@@ -28,6 +29,6 @@ public final class AutofillSync {
     /** Sends the player's void list. The player list needs no open container, so the container id is 0. */
     public static void sendPlayerVoid() {
         Platform.sendSort(0, Sorter.VOID, Sorter.GROUP_PLAYER,
-                VoidIds.join(VoidLists.get(Sorter.GROUP_PLAYER)), "");
+                VoidIds.join(VoidLists.active(Sorter.GROUP_PLAYER)), "");
     }
 }

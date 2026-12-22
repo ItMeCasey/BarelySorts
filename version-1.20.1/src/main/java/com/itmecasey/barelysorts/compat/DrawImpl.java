@@ -46,6 +46,16 @@ public final class DrawImpl implements Draw {
     }
 
     @Override
+    public void popup(com.itmecasey.barelycore.api.client.widget.Popup popup, int mouseX, int mouseY) {
+        popup.drawPopup(com.itmecasey.barelycore.api.client.Canvas.of(g), mouseX, mouseY);
+    }
+
+    @Override
+    public com.itmecasey.barelycore.api.client.Canvas canvas() {
+        return com.itmecasey.barelycore.api.client.Canvas.of(g);
+    }
+
+    @Override
     public void push() {
         g.pose().pushPose();
     }

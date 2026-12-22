@@ -197,7 +197,7 @@ public final class MouseTweaks {
             }
             for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
                 Class<?>[] p = m.getParameterTypes();
-                if (p.length == 4 && p[0] == Slot.class && p[1] == int.class && p[2] == int.class) {
+                if (!m.isSynthetic() && p.length == 4 && p[0] == Slot.class && p[1] == int.class && p[2] == int.class) {
                     return true;
                 }
             }

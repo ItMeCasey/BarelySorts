@@ -2,6 +2,10 @@ package com.itmecasey.barelysorts.client;
 
 import com.itmecasey.barelysorts.GroupSettings;
 import com.itmecasey.barelycore.api.client.BarelyCoreClient;
+import com.itmecasey.barelycore.api.client.Canvas;
+import com.itmecasey.barelycore.api.client.Panels;
+import com.itmecasey.barelycore.api.client.widget.Dropdown;
+import com.itmecasey.barelycore.api.theme.Theme;
 import com.itmecasey.barelycore.api.client.widget.TextButton;
 import com.itmecasey.barelysorts.config.CoreSettings;
 import com.itmecasey.barelysorts.Compat;
@@ -43,7 +47,6 @@ public final class ScreenActions {
     private static final int ROW_HEIGHT = TextButton.HEIGHT;
     private static final int ROW_PADDING = 6;
     /** Where the popup text's top sits inside its row, in pixels. Tuned by eye against the row highlight. */
-    private static final int ROW_TEXT_OFFSET = 4;
     private static final int MIN_POPUP_WIDTH = 80;
     private static final int EDGE = 2;
     private static final int FRAME = 0xFF2E2A46;
@@ -113,7 +116,7 @@ public final class ScreenActions {
     private static List<String> voidResults = List.of();
     /** Set when a press was used by the panel, so its release does not reach the screen and drop the carried item. */
     private static boolean swallowRelease;
-    private static final int VOID_GRID_TOP = 34;
+    private static final int VOID_GRID_TOP = 38;
     private static final int MAX_SEARCH = 24;
 
     private ScreenActions() {
@@ -140,6 +143,11 @@ public final class ScreenActions {
             }
             if (CoreSettings.showGroupButton()) {
                 ButtonWidget.drawMenu(graphics, group.menuButtonX(), group.menuButtonY(), mouseX, mouseY);
+                if (!VoidLists.active(group.settingsKey()).isEmpty()) {
+                    // A red corner on the menu button: things are being deleted from this inventory.
+                    int markX = group.menuButtonX() + ButtonWidget.SIZE - 3;
+                    graphics.fill(markX, group.menuButtonY() - 1, markX + 4, group.menuButtonY() + 3, RED);
+                }
             }
             drawMarked(graphics, screen, group);
             if (isPopupOpen(screen, group)) {
@@ -190,7 +198,9 @@ public final class ScreenActions {
         if (popupScreen == screen && button == LEFT_BUTTON) {
             for (Group group : Group.of(screen)) {
                 if (isPopupOpen(screen, group) && insidePopup(group, mouseX, mouseY)) {
-                    int row = (int) ((mouseY - popupTop(group)) / ROW_HEIGHT);
+                    int row = (int) ((mouseY - popupTop(group) - 1) / ROW_HEIGHT);
+                    // The release is ours too, or a held item would drop into the slot under the menu.
+                    swallowRelease = true;
                     int lastRow = rowCount(group) - 1;
                     if (row == ROW_SLOTS) {
                         startSelecting(screen, group);
@@ -199,6 +209,10 @@ public final class ScreenActions {
                         ScreenOpener.open(BarelyCoreClient.createConfigScreen(CoreSettings.MOD_ID, screen));
                     } else if (row == lastRow - 1) {
                         openVoid(screen, group);
+                    } else if (row == lastRow - 2) {
+                        // On or off for every list in this world at once; the lists are kept.
+                        VoidLists.setEnabled(!VoidLists.enabled());
+                        AutofillSync.sendPlayerVoid();
                     } else {
                         toggle(group, row);
                     }
@@ -716,13 +730,13 @@ public final class ScreenActions {
         return group.menuButtonY() + ButtonWidget.SIZE + 2;
     }
 
-    /** The player group has six rows (it has the tool swap setting); the others have five. Settings is last. */
+    /** The player group has seven rows (it has the tool swap setting); the others have six. Settings is last. */
     private static int rowCount(Group group) {
-        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 6 : 5;
+        return Sorter.GROUP_PLAYER.equals(group.settingsKey()) ? 7 : 6;
     }
 
     private static int popupHeight(Group group) {
-        return rowCount(group) * ROW_HEIGHT + 4;
+        return rowCount(group) * ROW_HEIGHT + 2;
     }
 
     private static boolean insidePopup(Group group, double mouseX, double mouseY) {
@@ -739,13 +753,21 @@ public final class ScreenActions {
         List<String> labels = labels(group);
         Font font = Minecraft.getInstance().font;
 
-        g.fill(left - 1, top - 1, left + width + 1, top + popupHeight(group) + 1, FRAME);
-        g.fill(left, top, left + width, top + popupHeight(group), FACE);
-
-        for (int row = 0; row < labels.size(); row++) {
-            textButton(g, labels.get(row), left + 1, top + 2 + row * ROW_HEIGHT, width - 2, mouseX, mouseY);
+        // Barely Core's dropdown list, hung under the menu button. Only the list is drawn: the button above it is ours.
+        String key = width + String.join("\n", labels);
+        if (menuList == null || !key.equals(menuKey)) {
+            menuKey = key;
+            menuList = new Dropdown(0, 0, width, labels.stream().<Component>map(Component::literal).toList(),
+                    () -> -1, row -> {
+            }, Component.literal("Menu"));
         }
+        menuList.setX(left);
+        menuList.setY(top - Dropdown.HEIGHT);
+        g.popup(menuList, (int) mouseX, (int) mouseY);
     }
+
+    private static Dropdown menuList;
+    private static String menuKey;
 
     private static List<String> labels(Group group) {
         GroupSettings settings = ClientSettings.get(group.settingsKey());
@@ -754,6 +776,7 @@ public final class ScreenActions {
         if (Sorter.GROUP_PLAYER.equals(group.settingsKey())) {
             labels.add(toolsLabel(settings));
         }
+        labels.add(VoidLists.enabled() ? "Voiding: On" : "Voiding: Off");
         labels.add("Void: " + VoidLists.get(group.settingsKey()).size());
         labels.add("Settings");
         return labels;
@@ -914,10 +937,6 @@ public final class ScreenActions {
         return voidColumns() * 18 + 16;
     }
 
-    private static int voidButtonWidth() {
-        return Math.min(BUTTON_WIDTH, (voidWidth() - 28) / 2);
-    }
-
     private static int voidPageSize() {
         return VOID_PAGE_ROWS * voidColumns();
     }
@@ -1014,21 +1033,21 @@ public final class ScreenActions {
             return false;
         }
         if (voidPages() > 1) {
-            if (inside(mouseX, mouseY, left + 6, top + 4, 14, 12)) {
+            if (inside(mouseX, mouseY, left + 8, top + height - 21, 14, 12)) {
                 voidPage = Math.max(0, voidPage - 1);
                 return true;
             }
-            if (inside(mouseX, mouseY, left + voidWidth() - 20, top + 4, 14, 12)) {
+            if (inside(mouseX, mouseY, left + 26, top + height - 21, 14, 12)) {
                 voidPage = Math.min(voidPages() - 1, voidPage + 1);
                 return true;
             }
         }
-        if (inside(mouseX, mouseY, left + 8, top + 18, voidWidth() - 16, 12)) {
+        if (inside(mouseX, mouseY, left + 8, top + 21, voidWidth() - 16, 12)) {
             voidSearching = true;
             return true;
         }
         int buttonY = top + height - 22;
-        if (inside(mouseX, mouseY, left + 12, buttonY, voidButtonWidth(), BUTTON_HEIGHT)) {
+        if (ButtonWidget.inside(mouseX, mouseY, left + voidWidth() - 7 - ButtonWidget.SIZE, buttonY)) {
             VoidLists.clear(voidKey);
             if (Sorter.GROUP_PLAYER.equals(voidKey)) {
                 AutofillSync.sendPlayerVoid();
@@ -1036,7 +1055,7 @@ public final class ScreenActions {
             voidPage = 0;
             return true;
         }
-        if (inside(mouseX, mouseY, left + voidWidth() - 12 - voidButtonWidth(), buttonY, voidButtonWidth(), BUTTON_HEIGHT)) {
+        if (ButtonWidget.inside(mouseX, mouseY, left + voidWidth() - 7 - ButtonWidget.SIZE, top + 4)) {
             closeVoid();
             return true;
         }
@@ -1071,22 +1090,26 @@ public final class ScreenActions {
         List<String> shown = voidPageItems();
         String tooltip = null;
 
-        g.fill(left - 1, top - 1, left + voidWidth() + 1, top + height + 1, FRAME);
-        g.fill(left, top, left + voidWidth(), top + height, FACE);
-        g.centeredText(small("Void list"), left + voidWidth() / 2, top + 7, TEXT);
+        Canvas canvas = g.canvas();
+        int text = canvas.color(Theme.Color.TEXT);
+        Panels.panel(canvas, left, top, voidWidth(), height);
+        // A window's usual shape: the title and close button on top, its contents, then its actions at the bottom right.
+        g.text(Component.literal("Void list"), left + 8, top + 7, text);
+        ButtonWidget.drawClose(g, left + voidWidth() - 7 - ButtonWidget.SIZE, top + 4, mouseX, mouseY);
         if (voidPages() > 1) {
-            drawArrow(g, left + 6, top + 4, "<", mouseX, mouseY);
-            drawArrow(g, left + voidWidth() - 20, top + 4, ">", mouseX, mouseY);
+            drawArrow(g, left + 8, top + height - 21, "<", mouseX, mouseY);
+            drawArrow(g, left + 26, top + height - 21, ">", mouseX, mouseY);
         }
-        int boxY = top + 18;
-        g.fill(left + 7, boxY - 1, left + voidWidth() - 7, boxY + 13, voidSearching ? GOLD : FRAME);
-        g.fill(left + 8, boxY, left + voidWidth() - 8, boxY + 12, FACE);
+        int boxY = top + 21;
+        Panels.button(canvas, left + 7, boxY - 1, voidWidth() - 14, 14, false, voidSearching);
         String boxText = voidSearch.isEmpty() && !voidSearching ? "Search" : voidSearch + (voidSearching ? "_" : "");
-        g.text(small(boxText), left + 12, boxY + ROW_TEXT_OFFSET, voidSearch.isEmpty() ? LOCKED_FAINT : TEXT);
+        g.text(Component.literal(boxText), left + 12, boxY + 2,
+                voidSearch.isEmpty() ? canvas.color(Theme.Color.TEXT_MUTED) : text);
         for (int i = 0; i < shown.size(); i++) {
             int x = left + 8 + (i % voidColumns()) * 18;
             int y = top + VOID_GRID_TOP + (i / voidColumns()) * 18;
             ItemStack stack = stackOf(shown.get(i));
+            Panels.slot(canvas, x - 1, y - 1);
             if (!voidSearch.isEmpty() && VoidLists.contains(voidKey, shown.get(i))) {
                 g.fill(x - 1, y - 1, x + 17, y + 17, RED_TINT);
             }
@@ -1105,23 +1128,24 @@ public final class ScreenActions {
             int i = shown.size();
             int x = left + 8 + (i % voidColumns()) * 18;
             int y = top + VOID_GRID_TOP + (i / voidColumns()) * 18;
-            g.fill(x - 1, y - 1, x + 17, y, GOLD);
-            g.fill(x - 1, y + 16, x + 17, y + 17, GOLD);
-            g.fill(x - 1, y, x, y + 16, GOLD);
-            g.fill(x + 16, y, x + 17, y + 16, GOLD);
-            g.fill(x, y, x + 16, y + 16, GOLD_TINT);
+            Panels.slot(canvas, x - 1, y - 1);
+            canvas.outline(x - 1, y - 1, Panels.SLOT, Panels.SLOT, canvas.color(Theme.Color.ACCENT));
         }
         int buttonY = top + height - 22;
-        drawButton(g, font, left + 12, buttonY, voidButtonWidth(), "Clear", RED, mouseX, mouseY);
-        drawButton(g, font, left + voidWidth() - 12 - voidButtonWidth(), buttonY, voidButtonWidth(), "Close", GOLD, mouseX, mouseY);
+        ButtonWidget.drawClear(g, left + voidWidth() - 7 - ButtonWidget.SIZE, buttonY, mouseX, mouseY);
         return tooltip;
+    }
+
+    /** Centered without the shadow, which smears dark text on a light theme's panel. */
+    private static void centered(Draw g, String text, int centerX, int y, int color) {
+        g.text(Component.literal(text), centerX - Minecraft.getInstance().font.width(text) / 2, y, color);
     }
 
     private static void drawArrow(Draw g, int x, int y, String label, double mouseX, double mouseY) {
         boolean hover = inside(mouseX, mouseY, x, y, 14, 12);
-        g.fill(x - 1, y - 1, x + 15, y + 13, GOLD);
-        g.fill(x, y, x + 14, y + 12, hover ? HOVER_FACE : FACE);
-        g.centeredText(small(label), x + 7, y + 2, GOLD);
+        Canvas canvas = g.canvas();
+        Panels.button(canvas, x - 1, y - 1, 16, 14, hover, false);
+        centered(g, label, x + 7, y + 2, canvas.color(Theme.Color.TEXT));
     }
 
     /**
@@ -1138,7 +1162,7 @@ public final class ScreenActions {
             if (!Sorter.GROUP_CONTAINER.equals(group.name())) {
                 continue;
             }
-            List<String> ids = VoidLists.get(group.settingsKey());
+            List<String> ids = VoidLists.active(group.settingsKey());
             int containerId = screen.getMenu().containerId;
             if (ids.isEmpty()) {
                 if (lastContainerVoid != null) {

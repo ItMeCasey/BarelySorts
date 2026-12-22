@@ -16,10 +16,18 @@ public final class ServerHooks {
     }
 
     public static void install() {
+        ToolGuard.install();
+        BarelyCoreEvents.itemPickup((player, item) -> {
+            // A tool that just broke is replaced first, or the item picked up would take its slot.
+            Autofill.tick(player);
+            // A listed item is deleted here, so it never enters the inventory.
+            return VoidList.capture(player, item);
+        });
+        // Void lists belong to a world: nothing from the last one may act before the client has sent this world's.
+        BarelyCoreEvents.playerJoin(player -> Autofill.forget(player.getUUID()));
+        BarelyCoreEvents.playerLeave(player -> Autofill.forget(player.getUUID()));
         BarelyCoreEvents.serverTick(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                // Listed items on the ground are deleted before the player picks them up.
-                VoidList.captureNearby(player);
                 Autofill.tick(player);
             }
             if (++ticks % FORGET_EVERY_TICKS == 0) {

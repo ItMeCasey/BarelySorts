@@ -1,5 +1,6 @@
 package com.itmecasey.barelysorts;
 
+import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Style;
@@ -22,6 +23,9 @@ public final class Compat {
 
         /** The style that draws text in the mod's small pixel font. */
         Style smallFont();
+
+        /** A short line above the hotbar. */
+        void overlay(ServerPlayer player, Component message);
 
         /** A file in the world's folder for this server. */
         Path worldFile(ServerPlayer player, String name);
@@ -64,6 +68,10 @@ public final class Compat {
 
     public static Style smallFont() {
         return api.smallFont();
+    }
+
+    public static void overlay(ServerPlayer player, Component message) {
+        api.overlay(player, message);
     }
 
     public static Path worldFile(ServerPlayer player, String name) {

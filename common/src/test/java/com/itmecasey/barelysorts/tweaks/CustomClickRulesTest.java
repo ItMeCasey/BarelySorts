@@ -42,6 +42,24 @@ class CustomClickRulesTest {
         assertFalse(TweakRules.declaresClickOverride(BaseMenu.class, BaseMenu.class, String.class));
     }
 
+    interface Opener {
+        void open(int id, String player);
+    }
+
+    /** Its lambda compiles to a method (int, int, int, String), the shape of a click method. */
+    static class LambdaMenu extends BaseMenu {
+        private final StringBuilder log = new StringBuilder();
+
+        Opener opener(int rows, int columns) {
+            return (id, player) -> log.append(rows).append(columns).append(id).append(player);
+        }
+    }
+
+    @Test
+    void compilerGeneratedMethodsAreNotClickHandling() {
+        assertFalse(TweakRules.declaresClickOverride(LambdaMenu.class, BaseMenu.class, String.class));
+    }
+
     @Test
     void ruleTable() {
         assertTrue(TweakRules.usable(false, false, null));

@@ -3,12 +3,12 @@
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/Z9xYPX2Q23)
 
 Sorts inventories with the middle mouse button or the R key. Every inventory group gets two buttons: a sort glyph that
-sorts it, and a hamburger that opens its settings.
+sorts it, and a gear that opens its settings.
 
 ## Features
 
 - **Sort:** middle-click a group, press R over it, or press the sort glyph.
-- **Settings** (hamburger): sort method, sort by, and lock.
+- **Settings** (gear): sort method, sort by, and lock.
   - Sort method: *Rows* fills left to right, then top to bottom. *Columns* fills top to bottom, then left to right.
   - Sort by: quantity, item name, or mod name.
   - Lock: a locked group is not sorted.

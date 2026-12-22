@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-18
+Updated: 2026-12-21
 Summary: 2026.12.5 (mouse tweaks, Barely Core integration, settings screen) is built, uploaded to CurseForge as beta on every build and on GitHub; the CurseForge description and the CurseForge file checks still need Casey.
 Spend: none
 
@@ -114,3 +114,13 @@ Spend: none
 - [x] Wiki live: Mouse tweaks page, settings screen, config file move (itmecasey.com/wiki/barelysorts) (w:1)
 - [ ] CurseForge page: paste the new curseforge/DESCRIPTION.md (needs the browser; no loaders or versions in it) (w:1)
 - [ ] Confirm the uploaded files on the CurseForge Files tab (type, game versions, dependencies); the lookup lags (w:1)
+
+## Release 2026.12.7 (open pack issues)
+- [x] Menu is Core's dropdown list, void list window restyled with Core; seen in game on Forge 26.3 (w:1)
+- [x] No buttons on output slots: 14 vanilla blocks checked in game on Fabric and Forge 26.3 (w:1)
+- [x] #27 tool protection at 1 durability: checked in game on Fabric 26.3 and Forge 26.3 (w:3)
+- [x] #26 per-world void list, on/off row, marker, message and sound: checked in game with two worlds (w:3)
+- [x] #56 broken tools refill with any of the same item, before a pickup can take the slot: checked in game (w:2)
+- [x] #86 shift-drag in Thorough Chests: chest slots were skipped by mistake; checked in game on Forge 26.3 (w:2)
+- [ ] Played by Casey (w:1)
+- [ ] Released (w:1)

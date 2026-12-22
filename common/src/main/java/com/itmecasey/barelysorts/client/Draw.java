@@ -22,6 +22,12 @@ public interface Draw {
     /** Draws a Barely Core widget (a button) where it stands, so its hover state, name tooltip and look come from Core. */
     void widget(net.minecraft.client.gui.components.AbstractWidget widget, int mouseX, int mouseY);
 
+    /** Draws what a Barely Core widget opens over the screen (a dropdown's list), in the player's theme. */
+    void popup(com.itmecasey.barelycore.api.client.widget.Popup popup, int mouseX, int mouseY);
+
+    /** Barely Core's canvas over this drawing object, for panels, slots and theme colors. */
+    com.itmecasey.barelycore.api.client.Canvas canvas();
+
     void push();
 
     void pop();

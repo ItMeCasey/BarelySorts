@@ -19,7 +19,7 @@ A sort button and a settings button on every chest, barrel and your own inventor
 ![Controls](https://raw.githubusercontent.com/ItMeCasey/BarelySorts/main/branding/banners/h_controls.png)
 
 - Click the sort button, middle-click the inventory, or press **R** over it.
-- The menu button opens that inventory's sort options and locks, and the gear opens a settings screen with every option.
+- The gear button opens that inventory's sort options, locks and void list, with a Settings entry for every other option.
 - Every key can be rebound.
 
 ![Compatibility](https://raw.githubusercontent.com/ItMeCasey/BarelySorts/main/branding/banners/h_settings.png)

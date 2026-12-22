@@ -7,6 +7,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.FurnaceResultSlot;
+import net.minecraft.world.inventory.MerchantResultSlot;
+import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -360,6 +363,24 @@ public final class Sorter {
     }
 
     /** The slots that belong to a group, in the menu's own order. */
+    /**
+     * Whether a slot is one things only come out of, judged without needing an item in it where the game allows: the
+     * game's result slots, and mod slots named as output or result. A filled slot that refuses its own item counts too.
+     */
+    public static boolean isResultSlot(Slot slot) {
+        if (slot instanceof ResultSlot || slot instanceof FurnaceResultSlot || slot instanceof MerchantResultSlot
+                || slot.container instanceof ResultContainer) {
+            return true;
+        }
+        for (Class<?> type = slot.getClass(); type != null && type != Slot.class; type = type.getSuperclass()) {
+            String name = type.getSimpleName();
+            if (name.contains("Output") || name.contains("Result")) {
+                return true;
+            }
+        }
+        return slot.isActive() && isOutputSlot(slot);
+    }
+
     static List<Slot> groupSlots(AbstractContainerMenu menu, ServerPlayer player, String group) {
         Inventory inventory = player.getInventory();
         Container main = mainContainer(menu, inventory);
@@ -377,6 +398,11 @@ public final class Sorter {
                     slots.add(slot);
                 }
             }
+        }
+        // A container with an output slot (a furnace, a machine) is never a group: nothing there may be sorted.
+        if (GROUP_CONTAINER.equals(group) && menu.slots.stream()
+                .anyMatch(slot -> slot.container == main && isResultSlot(slot))) {
+            return new ArrayList<>();
         }
         return slots;
     }

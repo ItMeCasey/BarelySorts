@@ -2,6 +2,9 @@ package com.itmecasey.barelysorts;
 
 import com.itmecasey.barelysorts.script.SortScripts;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -76,23 +79,9 @@ public final class VoidList {
                 || !allowed(player, Sorter.GROUP_PLAYER, entity.getItem())) {
             return false;
         }
+        notify(player, entity.getItem());
         entity.discard();
         return true;
-    }
-
-    /**
-     * For loaders with no pickup event (Fabric): run at the start of each tick, before the player's own pickup, it
-     * deletes listed items lying within pickup range.
-     */
-    public static void captureNearby(ServerPlayer player) {
-        Set<String> own = PLAYER.get(player.getUUID());
-        if (own == null || player.isSpectator()) {
-            return;
-        }
-        for (ItemEntity entity : player.level().getEntitiesOfClass(ItemEntity.class,
-                player.getBoundingBox().inflate(1.0, 0.5, 1.0))) {
-            capture(player, entity);
-        }
     }
 
     /**
@@ -108,6 +97,7 @@ public final class VoidList {
                 ItemStack stack = inventory.getItem(slot);
                 if (!stack.isEmpty() && !lockedPlayerSlots.contains(slot) && own.contains(idOf(stack))
                         && allowed(player, Sorter.GROUP_PLAYER, stack)) {
+                    notify(player, stack);
                     inventory.setItem(slot, ItemStack.EMPTY);
                     if (slot < HOTBAR_SIZE) {
                         emptiedHotbar.add(slot);
@@ -127,6 +117,7 @@ public final class VoidList {
                     if (!stack.isEmpty() && !container.locked().contains(slot.index)
                             && container.ids().contains(idOf(stack))
                             && allowed(player, Sorter.GROUP_CONTAINER, stack)) {
+                        notify(player, stack);
                         slot.set(ItemStack.EMPTY);
                         changed = true;
                     }
@@ -137,6 +128,13 @@ public final class VoidList {
             }
         }
         return emptiedHotbar;
+    }
+
+    /** Says what was just deleted, above the hotbar, with a short sizzle. */
+    private static void notify(ServerPlayer player, ItemStack stack) {
+        Compat.overlay(player, Component.translatable("message.barelysorts.voided", stack.getHoverName()));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS,
+                0.15f, 1.8f);
     }
 
     /** The ids on a player's list for a group, for scripts. */

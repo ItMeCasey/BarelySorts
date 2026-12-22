@@ -159,6 +159,11 @@ public final class Autofill {
         }
     }
 
+    /** Whether this player's setting keeps this item from being used up. */
+    static boolean protects(ServerPlayer player, ItemStack stack) {
+        return isOnLastUse(stack) && settingsFor(player).replaceAtOne();
+    }
+
     private static boolean isOnLastUse(ItemStack stack) {
         return stack.isDamageableItem() && stack.getMaxDamage() - stack.getDamageValue() <= 1;
     }
@@ -167,7 +172,9 @@ public final class Autofill {
                                Set<Integer> locked) {
         for (int slot = MAIN_START; slot <= MAIN_END; slot++) {
             ItemStack candidate = inventory.getItem(slot);
-            if (!locked.contains(slot) && !candidate.isEmpty() && Compat.sameItem(candidate, used)) {
+            // A tool that broke had nearly no durability left, so any other of the same item replaces it.
+            boolean matches = used.isDamageableItem() ? candidate.is(used.getItem()) : Compat.sameItem(candidate, used);
+            if (!locked.contains(slot) && !candidate.isEmpty() && matches) {
                 if (!allowed(player, hotbarSlot, slot, candidate, "refill")) {
                     return;
                 }
@@ -183,7 +190,9 @@ public final class Autofill {
                                     Set<Integer> locked) {
         for (int slot = MAIN_START; slot <= MAIN_END; slot++) {
             ItemStack candidate = inventory.getItem(slot);
-            if (!locked.contains(slot) && !candidate.isEmpty() && candidate.is(damaged.getItem())) {
+            // Not another worn out one: the two would trade places every tick.
+            if (!locked.contains(slot) && !candidate.isEmpty() && candidate.is(damaged.getItem())
+                    && !isOnLastUse(candidate)) {
                 if (!allowed(player, hotbarSlot, slot, candidate, "swap")) {
                     return;
                 }

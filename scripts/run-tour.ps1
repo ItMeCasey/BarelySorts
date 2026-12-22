@@ -11,8 +11,10 @@ $loader = ($Layer -split '-', 2)[0]
 $run = Join-Path $dir 'run'
 New-Item -ItemType Directory -Force (Join-Path $run 'saves') | Out-Null
 
-$world = Join-Path $run 'saves/barelysorts_tour'
-if (Test-Path $world) { Remove-Item -Recurse -Force $world }
+foreach ($world in 'barelysorts_tour', 'barelysorts_tour_two') {
+    $path = Join-Path $run "saves/$world"
+    if (Test-Path $path) { Remove-Item -Recurse -Force $path }
+}
 
 # Keep any existing options, add the quiet ones.
 $opts = Join-Path $run 'options.txt'
@@ -43,20 +45,24 @@ if ($env:BS_TOUR_JVM) { $env:JAVA_TOOL_OPTIONS = $env:BS_TOUR_JVM }
 # Start the client on the hidden desktop through the launcher (never on Casey's own desktop). The game's output,
 # including the BS-TOUR lines, goes to the launcher's log. BS_TOUR_PART=extras runs only the tooltip-order and
 # Shift-click-crafting checks.
-$log = Join-Path $env:LOCALAPPDATA 'launch-isolated\MCTest.log'
+$log = Join-Path $env:LOCALAPPDATA "launch-isolated\BSTour-$Layer.log"
 $env:BARELYSORTS_TOUR = $Layer
 # BS_TOUR_PART=void checks the void list. BS_TOUR_MODS=jei|rei|emi adds a viewer (NeoForge layers) and drags from it.
 $extra = if ($env:BS_TOUR_MODS) { " -PdevMods=$($env:BS_TOUR_MODS)" } else { '' }
-& powershell -NoProfile -File $env:USERPROFILE\.claude\tools\launch-isolated.ps1 -Run -WorkDir $dir -Command "`"C:\Program Files\Git\bin\bash.exe`" $($env:USERPROFILE -replace '\\','/')/.claude/tools/gradle-slot.sh ./gradlew runClient -Ptour$extra --no-daemon"
+$started = Get-Date
+& pwsh -NoProfile -File $env:USERPROFILE\.claude\tools\launch-isolated.ps1 -Desktop "BSTour-$Layer" -Run -WorkDir $dir -Command "`"C:\Program Files\Git\bin\bash.exe`" $($env:USERPROFILE -replace '\\','/')/.claude/tools/gradle-slot.sh ./gradlew runClient -Ptour$extra --no-daemon"
 Remove-Item Env:\BARELYSORTS_TOUR
+if ($LASTEXITCODE -ne 0) { throw "the launcher did not start the client (exit $LASTEXITCODE)" }
 
 $deadline = (Get-Date).AddMinutes(8)
 while ((Get-Date) -lt $deadline) {
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 1
+    # A client that started writes to the log at once. Do not sit out the whole wait when it did not.
+    if ((Get-Date) -gt $started.AddSeconds(30) -and (Get-Item $log -ErrorAction SilentlyContinue).LastWriteTime -lt $started) { throw "nothing was written to $log; the client did not start" }
     $text = Get-Content $log -Raw -ErrorAction SilentlyContinue
     if ($text -match 'BS-TOUR (DONE|FAILED)|BUILD FAILED') { break }
 }
 Get-Content $log -ErrorAction SilentlyContinue | Select-String 'BS-TOUR|Exception|ERROR' | Select-Object -Last 60
-Start-Sleep -Seconds 8
-& powershell -NoProfile -File $env:USERPROFILE\.claude\tools\launch-isolated.ps1 -Kill -WorkDir $dir
+Start-Sleep -Seconds 2
+& powershell -NoProfile -File $env:USERPROFILE\.claude\tools\launch-isolated.ps1 -Desktop "BSTour-$Layer" -Kill -WorkDir $dir
 Get-ChildItem (Join-Path $run 'screenshots\barelysorts_*') -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
