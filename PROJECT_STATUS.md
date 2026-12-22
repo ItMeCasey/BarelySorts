@@ -123,4 +123,4 @@ Spend: none
 - [x] #56 broken tools refill with any of the same item, before a pickup can take the slot: checked in game (w:2)
 - [x] #86 shift-drag in Thorough Chests: chest slots were skipped by mistake; checked in game on Forge 26.3 (w:2)
 - [ ] Played by Casey (w:1)
-- [ ] Released (w:1)
+- [x] Released on CurseForge as 2026.12.7 (w:1)
