@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'idea'
-    id 'net.neoforged.gradle.userdev' version '7.0.192'
+    id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
 version = mod_version
@@ -13,6 +13,8 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// NeoForge 1.20.1 runs on Forge's obfuscated names. NeoGradle 7 does not reobfuscate the jar, which then crashes in the game,
+// so this builds against Forge 47.1 with ForgeGradle and reobfuscates, as Barely Core does.
 // NeoForge 1.20.1 keeps the Forge packages, so it compiles the Forge 1.20.1 layer too; shared code comes from ../common.
 sourceSets {
     main {
@@ -24,14 +26,41 @@ sourceSets {
     }
 }
 
+// Dev runs find the mod in one directory, so keep resources next to the compiled classes.
+sourceSets.main.output.resourcesDir = sourceSets.main.java.destinationDirectory.get().asFile
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {}
+        server {
+            args '--nogui'
+        }
+    }
+}
+
 dependencies {
-    implementation "net.neoforged:forge:${minecraft_version}-${neo_version}"
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+
+tasks.named('jar', Jar).configure {
+    finalizedBy 'reobfJar'
 }
 
 // The Forge 1.20.1 mods.toml works for NeoForge 1.20.1 as well: it names the forge dependency, which NeoForge keeps.
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     var replaceProperties = [
-        minecraft_version: minecraft_version, forge_version: neo_version,
+        minecraft_version: minecraft_version, forge_version: forge_version,
         barelycore_version: barelycore_version, mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
         mod_authors: mod_authors, mod_description: mod_description,
     ]
@@ -59,5 +88,5 @@ repositories {
     }
 }
 dependencies {
-    implementation "com.itmecasey:barelycore:${minecraft_version}-neoforge-${barelycore_version}"
+    implementation fg.deobf("com.itmecasey:barelycore:${minecraft_version}-neoforge-${barelycore_version}")
 }

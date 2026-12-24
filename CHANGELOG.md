@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.8 (fabric-26.1.2, neoforge-1.20.1)
+
+- Fixed: the NeoForge build for Minecraft 1.20.1 crashed.
+- Fixed: on Fabric 26.1.2, the mod logged a mixin configuration error at startup.
+
 ## 2026.12.7 (every Minecraft version and loader; needs Barely Core 2026.12.19 or later, 2026.12.20 on Forge 26.x)
 
 - The sort and gear buttons never appear on a container with output slots (furnaces, machines) or on top of an output slot.
