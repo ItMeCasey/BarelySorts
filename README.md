@@ -26,8 +26,7 @@ A mod can say where the sort and settings buttons show or hide on its own menus,
 
 ## Versions and loaders
 
-One combined jar per Minecraft version works on Forge, NeoForge and Fabric: 1.20.1, 1.21.1, 26.1.2, 26.2 and 26.3.
-On 1.20.1, NeoForge uses the Forge 1.20.1 jar. Install it on both the client and the server.
+There is a jar for each loader (Forge, NeoForge and Fabric) and Minecraft version. Install it on both the client and the server.
 
 ## Tested
 

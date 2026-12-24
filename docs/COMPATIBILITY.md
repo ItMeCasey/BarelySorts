@@ -6,12 +6,12 @@ nothing is needed when no viewer is installed.
 
 Drag onto the void list, by build ("none" means that viewer has no build for it):
 
-| Viewer | Forge 1.20.1 | Fabric 1.20.1 | NeoForge 1.21.1 | Forge 1.21.1 | Fabric 1.21.1 | NeoForge 26.x | Forge 26.x | Fabric 26.x |
-|---|---|---|---|---|---|---|---|---|
-| JEI | yes | yes | yes | yes | yes | yes | none | yes |
-| REI | yes | yes | yes | none | yes | yes | none | yes |
-| EMI | yes | yes | yes | none | yes | none | none | none |
-| BEI | yes | none | yes | yes | none | yes | yes | none |
+| Viewer | NeoForge 1.20.1 | Forge 1.20.1 | Fabric 1.20.1 | NeoForge 1.21.1 | Forge 1.21.1 | Fabric 1.21.1 | NeoForge 26.x | Forge 26.x | Fabric 26.x |
+|---|---|---|---|---|---|---|---|---|---|
+| JEI | yes | yes | yes | yes | yes | yes | yes | none | yes |
+| REI | yes | yes | yes | yes | none | yes | yes | none | yes |
+| EMI | yes | yes | yes | yes | none | yes | none | none | none |
+| BEI | yes | yes | none | yes | yes | none | yes | yes | none |
 
 BEI runs the same plugin as JEI (its JEI-plugin bridge passes drags to ghost-ingredient handlers), so it needs no code of
 its own. On Forge 26.x the plugin is there for BEI, as JEI has no build for it. Drags were tried in a client on NeoForge: BEI on 26.3, JEI and EMI on 1.21.1 (JEI also on 26.3), REI on 1.21.1 and 26.3. The viewers on Forge and Fabric were not tried. Forge 1.21.1 is built on GitHub only (ForgeGradle crashes on the development PC).
