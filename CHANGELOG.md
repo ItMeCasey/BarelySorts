@@ -2,7 +2,7 @@
 
 ## 2026.12.8 (fabric-26.1.2, neoforge-1.20.1)
 
-- Fixed: the NeoForge build for Minecraft 1.20.1 crashed.
+- Fixed: the NeoForge build for Minecraft 1.20.1 crashed, and its texts and small font did not load.
 - Fixed: on Fabric 26.1.2, the mod logged a mixin configuration error at startup.
 
 ## 2026.12.7 (every Minecraft version and loader; needs Barely Core 2026.12.19 or later, 2026.12.20 on Forge 26.x)
