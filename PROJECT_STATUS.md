@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-21
+Updated: 2026-12-24
 Summary: 2026.12.5 (mouse tweaks, Barely Core integration, settings screen) is built, uploaded to CurseForge as beta on every build and on GitHub; the CurseForge description and the CurseForge file checks still need Casey.
 Spend: none
 
@@ -124,3 +124,10 @@ Spend: none
 - [x] #86 shift-drag in Thorough Chests: chest slots were skipped by mistake; checked in game on Forge 26.3 (w:2)
 - [ ] Played by Casey (w:1)
 - [x] Released on CurseForge as 2026.12.7 (w:1)
+
+## 2026.12.8 checks (2 builds)
+- [x] NeoForge 1.20.1 crash, texts and font fixed, recipe viewer dragging added; Fabric 26.1.2 mixin configuration error fixed (w:2)
+- [x] Code review by an independent reviewer, findings fixed (w:1)
+- [x] Jar check and server start with the log read, on 2 builds (w:1)
+- [ ] Client start and joining a server with the log read, on 2 builds (w:2)
+- [ ] Released as 2026.12.8 (w:1)
