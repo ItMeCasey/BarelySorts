@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-24
+Updated: 2026-12-25
 Summary: 2026.12.5 (mouse tweaks, Barely Core integration, settings screen) is built, uploaded to CurseForge as beta on every build and on GitHub; the CurseForge description and the CurseForge file checks still need Casey.
 Spend: none
 
@@ -130,4 +130,4 @@ Spend: none
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 2 builds (w:1)
 - [x] Client start and joining a server with the log read, on 2 builds (w:2)
-- [ ] Released as 2026.12.8 (w:1)
+- [x] Released as 2026.12.8 (w:1)
