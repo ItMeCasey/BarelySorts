@@ -129,5 +129,5 @@ Spend: none
 - [x] NeoForge 1.20.1 crash, texts and font fixed, recipe viewer dragging added; Fabric 26.1.2 mixin configuration error fixed (w:2)
 - [x] Code review by an independent reviewer, findings fixed (w:1)
 - [x] Jar check and server start with the log read, on 2 builds (w:1)
-- [ ] Client start and joining a server with the log read, on 2 builds (w:2)
+- [x] Client start and joining a server with the log read, on 2 builds (w:2)
 - [ ] Released as 2026.12.8 (w:1)
