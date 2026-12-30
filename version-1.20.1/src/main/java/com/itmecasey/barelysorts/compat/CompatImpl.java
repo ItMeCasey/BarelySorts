@@ -27,7 +27,7 @@ public final class CompatImpl implements Compat.Api {
 
     @Override
     public Style smallFont() {
-        return Style.EMPTY.withFont(new ResourceLocation("barelysorts", "small"));
+        return Style.EMPTY.withFont(ResourceLocation.tryBuild("barelysorts", "small"));
     }
 
     @Override

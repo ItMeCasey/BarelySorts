@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 /** JEI support: items dragged out of JEI's lists drop onto the void list panel. */
 @JeiPlugin
 public class SortsJeiPlugin implements IModPlugin {
-    private static final ResourceLocation UID = new ResourceLocation("barelysorts", "jei");
+    private static final ResourceLocation UID = ResourceLocation.tryBuild("barelysorts", "jei");
 
     @Override
     public ResourceLocation getPluginUid() {

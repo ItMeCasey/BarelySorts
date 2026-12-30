@@ -17,7 +17,7 @@ public final class SortNetwork {
 
     public record SortPayload(int containerId, String group, String method, String key, String lockedIds)
             implements BarelyCorePayload {
-        public static final PayloadType<SortPayload> TYPE = new PayloadType<>(new ResourceLocation(BarelySorts.MODID, "sort"));
+        public static final PayloadType<SortPayload> TYPE = new PayloadType<>(ResourceLocation.tryBuild(BarelySorts.MODID, "sort"));
 
         public static final PayloadCodec<SortPayload> CODEC = new PayloadCodec<>() {
             @Override
