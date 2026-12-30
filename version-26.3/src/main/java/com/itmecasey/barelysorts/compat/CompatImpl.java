@@ -20,7 +20,7 @@ public final class CompatImpl implements Compat.Api {
     /** Holds the key category so the client-only class loads only when a key is created, never on a server. */
     private static final class Category {
         static final KeyMapping.Category VALUE =
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath("barelysorts", "keys"));
+                new KeyMapping.Category(Identifier.fromNamespaceAndPath("barelysorts", "keys"));
     }
 
     @Override
