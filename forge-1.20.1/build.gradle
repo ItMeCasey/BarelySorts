@@ -108,3 +108,12 @@ repositories {
 dependencies {
     implementation fg.deobf("com.itmecasey:barelycore:${minecraft_version}-forge-${barelycore_version}")
 }
+
+// Public API jar containing only com.itmecasey.barelysorts.api.
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from(sourceSets.main.output) {
+        include 'com/itmecasey/barelysorts/api/**'
+    }
+}
+tasks.named('assemble') { dependsOn('apiJar') }

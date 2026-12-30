@@ -11,5 +11,13 @@
         "fabric-api"
       ]
     }
+  },
+  "tasks": [
+    "build",
+    "apiJar"
+  ],
+  "maven_api": {
+    "artifact": "barelysorts-api",
+    "package": "com/itmecasey/barelysorts/api/"
   }
 }

@@ -112,3 +112,12 @@ sourceSets.main.java.srcDir '../version-1.20.1/src/jei/java'
 sourceSets.main.java.srcDir '../version-1.20.1/src/rei/java'
 sourceSets.main.java.srcDir '../version-1.20.1/src/reiforge/java'
 sourceSets.main.java.srcDir '../version-1.20.1/src/emi/java'
+
+// Public API jar containing only com.itmecasey.barelysorts.api.
+tasks.register('apiJar', Jar) {
+    archiveClassifier = 'api'
+    from(sourceSets.main.output) {
+        include 'com/itmecasey/barelysorts/api/**'
+    }
+}
+tasks.named('assemble') { dependsOn('apiJar') }
