@@ -18,12 +18,12 @@ final class NeoForgeClientSetup {
         Platform.setGuiOrigin(new Platform.GuiOrigin() {
             @Override
             public int left(AbstractContainerScreen<?> screen) {
-                return screen.getGuiLeft();
+                return com.itmecasey.barelysorts.compat.GuiPosition.left(screen);
             }
 
             @Override
             public int top(AbstractContainerScreen<?> screen) {
-                return screen.getGuiTop();
+                return com.itmecasey.barelysorts.compat.GuiPosition.top(screen);
             }
         });
     }
