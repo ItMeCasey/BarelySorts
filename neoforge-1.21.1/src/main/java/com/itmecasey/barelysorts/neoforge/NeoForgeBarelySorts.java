@@ -5,7 +5,6 @@ import com.itmecasey.barelysorts.Platform;
 import com.itmecasey.barelysorts.ServerHooks;
 import com.itmecasey.barelysorts.compat.SortNetwork;
 import com.itmecasey.barelysorts.config.CoreSettings;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -23,22 +22,8 @@ public final class NeoForgeBarelySorts {
         });
         SortNetwork.install();
         ServerHooks.install();
-        Platform.setKeyCodeReader(mapping -> mapping.getKey().getValue());
         if (FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
-            com.itmecasey.barelysorts.client.ClientHooks.install();
-            com.itmecasey.barelysorts.compat.TweakGlueImpl.setup(net.neoforged.fml.ModList.get()
-                    .isLoaded(com.itmecasey.barelysorts.tweaks.TweakSettings.MOUSE_TWEAKS_MOD_ID));
+            NeoForgeClientSetup.install();
         }
-        Platform.setGuiOrigin(new Platform.GuiOrigin() {
-            @Override
-            public int left(AbstractContainerScreen<?> screen) {
-                return screen.getGuiLeft();
-            }
-
-            @Override
-            public int top(AbstractContainerScreen<?> screen) {
-                return screen.getGuiTop();
-            }
-        });
     }
 }
